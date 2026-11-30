@@ -75,7 +75,7 @@ CRIMINAL_FAQ = [
 PAGES = {
     "index": {
         "path": "/",
-        "title": f"{BRAND} | 이혼·형사 전문변호사 {LAWYER}",
+        "title": f"최염 변호사 | 이혼 전문변호사·형사법 전문변호사",
         "description": (f"대한변협 등록 이혼 전문변호사·형사법 전문변호사 {LAWYER}. "
                         "협의이혼, 재판상 이혼, 재산분할, 양육권부터 경찰 조사, 구속, 형사재판까지 상담합니다."),
         "h1": "이혼과 형사 사건,<br>처음부터 끝까지 함께합니다",
@@ -123,7 +123,7 @@ PAGES = {
     },
     "lawyer": {
         "path": "/lawyer/",
-        "title": f"변호사 소개 | {LAWYER} 변호사 | {BRAND}",
+        "title": f"변호사 소개 | {BRAND} | {OFFICE}",
         "description": (f"{LAWYER} 변호사 약력. 제55회 사법시험 합격, 사법연수원 제45기 수료, "
                         "대한변호사협회 등록 이혼 전문변호사·형사법 전문변호사."),
         "h1": f"{LAWYER} 변호사",
@@ -341,7 +341,7 @@ def render(key, page):
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href="/">{e(BRAND)}<small>변호사 {e(LAWYER)}</small></a>
+    <a class="logo" href="/">{e(BRAND)}<small>{e(OFFICE)}</small></a>
     <nav>{nav}</nav>
   </div>
 </header>
