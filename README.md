@@ -21,3 +21,4 @@ BK법률사무소 최염 변호사(이혼·형사) 홈페이지. GitHub Actions�
 - 칼럼: `posts/YYYY-MM-DD-slug.md` (머리말: title, slug, date, category[이혼|형사], description, summary, faq)
 - 디자인: `src/style.css`
 - 금지 표현 목록: `check.py`
+- 검색 수집: sitemap.xml(이미지 포함)·robots.txt·llms.txt 자동 생성, 배포 후 IndexNow(빙·네이버 등)에 바뀐 주소 자동 전송(site.json indexnow_key)

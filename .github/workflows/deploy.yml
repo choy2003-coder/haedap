@@ -20,6 +20,9 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      key: ${{ steps.indexnow.outputs.key }}
+      urls: ${{ steps.indexnow.outputs.urls }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -32,6 +35,11 @@ jobs:
         run: python build.py
       - name: 광고 규정 점검 (실패하면 게시 중단)
         run: python check.py
+      - name: IndexNow 대상 주소 준비
+        id: indexnow
+        run: |
+          echo "key=$(python -c 'import json;print(json.load(open("site.json")).get("indexnow_key",""))')" >> "$GITHUB_OUTPUT"
+          echo "urls=$(python -c 'import json,os;p="docs/indexnow-urls.txt";print(json.dumps(open(p).read().split() if os.path.exists(p) else []))')" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
@@ -45,3 +53,21 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  indexnow:
+    # 배포가 끝나면 바뀐 주소를 빙·네이버 등 IndexNow 참여 검색엔진에 알림
+    needs: [build, deploy]
+    if: needs.build.outputs.key != '' && needs.build.outputs.urls != '[]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: IndexNow 전송
+        env:
+          KEY: ${{ needs.build.outputs.key }}
+          URLS: ${{ needs.build.outputs.urls }}
+        run: |
+          sleep 60
+          BODY=$(python3 -c 'import json,os;print(json.dumps({"host":"www.haedaplaw.com","key":os.environ["KEY"],"keyLocation":"https://www.haedaplaw.com/"+os.environ["KEY"]+".txt","urlList":json.loads(os.environ["URLS"])}))')
+          for EP in https://api.indexnow.org/indexnow https://searchadvisor.naver.com/indexnow; do
+            CODE=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$EP" -H "Content-Type: application/json; charset=utf-8" -d "$BODY")
+            echo "$EP → HTTP $CODE"
+          done

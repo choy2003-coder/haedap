@@ -147,3 +147,10 @@ section { margin-bottom: 48px; }
 .guide-opts { display: grid; gap: 10px; margin: 16px 0; }
 .guide-opt { text-align: left; font: inherit; font-size: 17px; padding: 16px 18px; border: 1px solid #c9ced4; border-radius: var(--radius); background: #fff; cursor: pointer; }
 .guide-opt:hover, .guide-opt:focus { border-color: var(--accent); color: var(--accent); outline: none; }
+
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.std-table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 520px; }
+.std-table th, .std-table td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: left; white-space: nowrap; }
+.std-table thead th { background: var(--soft); }
+.std-table tbody th { font-weight: 600; }
+.topic-block h3 { font-size: 17px; margin: 18px 0 6px; }

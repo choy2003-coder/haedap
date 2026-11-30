@@ -14,6 +14,7 @@ import markdown
 import yaml
 
 import images
+import static_tools
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -443,12 +444,12 @@ def body_for(key, page):
                 '② 자녀 나이 구간에 해당하는 표준양육비를 확인한 뒤, ③ 양육비를 줄 부모의 소득 비율만큼 곱해 분담액을 계산합니다.</p>'
                 '<p>양육비를 받지 못하고 있다면 <a href="/column/child-support-unpaid/">양육비를 안 줄 때 받아내는 방법</a>을, '
                 '양육권이 걱정된다면 <a href="/divorce/custody/">양육권·친권 판단 기준</a>을 함께 보세요.</p></section>'
-                + faq_html(page["faq"])
-                + '<p class="calc-note">출처: 서울가정법원 「2021년 양육비 산정기준표」(2021. 12. 22. 공표, 2022. 3. 1. 시행)</p>')
+                + static_tools.child_support_html()
+                + faq_html(page["faq"]))
     if kind == "deadline":
-        return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8") + faq_html(page["faq"]))
+        return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8") + static_tools.deadline_html() + faq_html(page["faq"]))
     if kind == "guide":
-        return (ROOT / "src" / "guide.html").read_text(encoding="utf-8")
+        return (ROOT / "src" / "guide.html").read_text(encoding="utf-8") + static_tools.guide_html()
     if kind == "contact":
         mobile = CFG.get("mobile", "").replace("-", "")
         form = (ROOT / "src" / "contact.html").read_text(encoding="utf-8").replace("__MOBILE__", mobile)
@@ -505,6 +506,8 @@ def render(key, page):
         blocks.append(jsonld_faq(page["faq"]))
     if key == "faq":
         blocks.append(jsonld_faq(DIVORCE_FAQ + CRIMINAL_FAQ))
+    if page.get("body") in ("calculator", "deadline", "guide"):
+        blocks.append(static_tools.webapp_jsonld(page["h1"], url, page["description"], f"{DOMAIN}/#lawyer"))
     if page.get("post"):
         p = page["post"]
         blocks.append({
@@ -529,9 +532,11 @@ def render(key, page):
     )
     plain_h1 = page["h1"].replace("<br>", " ")
     og_image = ""
-    if page.get("post") and page["post"]["images"]:
-        f, alt, w, h = page["post"]["images"][0]
-        src = f"{DOMAIN}{page['post']['path']}{f}"
+    img = (page["post"]["images"][0] if page.get("post") and page["post"]["images"]
+           else page["images"][0] if page.get("images") else None)
+    if img:
+        f, alt, w, h = img
+        src = f"{DOMAIN}{page['path']}{f}"
         og_image = (f'<meta property="og:image" content="{src}">\n<meta property="og:image:width" content="{w}">\n'
                     f'<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{e(alt)}">\n'
                     f'<meta name="twitter:card" content="summary_large_image">\n')
@@ -602,6 +607,15 @@ def build():
     for a in AREAS:
         a["images"] = images.make_post_images(OUT / a["parent"] / a["slug"], a, LAWYER,
                                               "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""))
+    for key in ("calculator", "deadline", "guide"):
+        pg = PAGES[key]
+        d = OUT / pg["path"].strip("/")
+        if images.available():
+            d.mkdir(parents=True, exist_ok=True)
+            fname = pg["path"].strip("/").split("/")[-1] + "-thumbnail.png"
+            images.hero(d / fname, pg["h1"] + " · " + pg["lead"].split(",")[0].split(".")[0], "이혼·형사", LAWYER,
+                        "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""), "도구")
+            pg["images"] = [(fname, f"{pg['h1']} - 이혼·형사 전문변호사 {LAWYER}", 1200, 630)]
     for key, page in PAGES.items():
         target = OUT / page["path"].strip("/") / "index.html" if page["path"] != "/" else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -631,8 +645,9 @@ def build():
         f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
     newest = str(POSTS[0]["date"]) if POSTS else UPDATED
     urls = "".join(
-        f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{max(UPDATED, newest) if p['path'] in ('/', '/column/') else UPDATED}</lastmod></url>"
-        for p in PAGES.values())
+        f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{max(UPDATED, newest) if p['path'] in ('/', '/column/') else UPDATED}</lastmod>"
+        + "".join(f"<image:image><image:loc>{DOMAIN}{p['path']}{f}</image:loc></image:image>" for f, *_ in p.get("images", []))
+        + "</url>" for p in PAGES.values())
     urls += "".join(
         f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{p.get('updated', p['date'])}</lastmod>"
         + "".join(f"<image:image><image:loc>{DOMAIN}{p['path']}{f}</image:loc></image:image>" for f, *_ in p["images"])
@@ -640,6 +655,15 @@ def build():
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{urls}</urlset>\n', encoding="utf-8")
+
+    # IndexNow(빙·네이버·얀덱스 등): 키 파일과 오늘 바뀐 주소 목록 → Actions가 배포 후 전송
+    key = CFG.get("indexnow_key")
+    if key:
+        (OUT / f"{key}.txt").write_text(key, encoding="utf-8")
+        today = str(TODAY)
+        changed = [f"{DOMAIN}{p['path']}" for p in PAGES.values() if max(UPDATED, newest if p["path"] in ("/", "/column/") else UPDATED) >= today]
+        changed += [f"{DOMAIN}{p['path']}" for p in POSTS + AREAS if str(p.get("updated", p["date"])) >= today]
+        (OUT / "indexnow-urls.txt").write_text("\n".join(dict.fromkeys(changed)) + "\n", encoding="utf-8")
 
     # llms.txt: AI 검색(GEO)용 사이트 요약
     lines = [f"# {BRAND} - 변호사 {LAWYER}", "",
