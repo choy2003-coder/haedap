@@ -559,6 +559,7 @@ def render(key, page):
 <meta property="og:url" content="{url}">
 {og_image}<meta name="author" content="변호사 {e(LAWYER)}">
 <meta name="naver-site-verification" content="{e(CFG.get('naver_verification', ''))}">
+<meta name="msvalidate.01" content="{e(CFG.get('bing_verification', ''))}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/rss+xml" title="법률 칼럼" href="/rss.xml">
