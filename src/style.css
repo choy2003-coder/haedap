@@ -105,3 +105,13 @@ section { margin-bottom: 48px; }
 .post th, .post td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; }
 .post th { background: var(--soft); }
 .muted { color: var(--muted); }
+
+.post-img { margin: 0 0 28px; }
+.post-img img { width: 100%; height: auto; border-radius: var(--radius); border: 1px solid var(--line); display: block; }
+.post-img figcaption { font-size: 13px; color: var(--muted); margin-top: 6px; }
+.post-list li a { grid-template-columns: 1fr; }
+.post-list .thumb { width: 100%; max-width: 360px; height: auto; border-radius: 8px; border: 1px solid var(--line); }
+@media (min-width: 720px) {
+  .post-list li a { grid-template-columns: 240px 1fr; column-gap: 20px; }
+  .post-list .thumb { grid-row: span 4; }
+}

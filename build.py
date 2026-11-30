@@ -13,6 +13,8 @@ from pathlib import Path
 import markdown
 import yaml
 
+import images
+
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
 CFG = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
@@ -162,7 +164,9 @@ def load_posts():
         if date > TODAY:
             continue
         meta["date"] = date
+        meta["body_md"] = body
         meta["body_html"] = markdown.markdown(body, extensions=["tables"])
+        meta["images"] = []
         meta["path"] = f"/column/{meta['slug']}/"
         meta.setdefault("faq", [])
         posts.append(meta)
@@ -301,7 +305,9 @@ def post_cards(posts):
     if not posts:
         return '<p class="muted">곧 첫 칼럼이 올라옵니다.</p>'
     return '<ul class="post-list">' + "".join(
-        f'<li><a href="{p["path"]}"><span class="tag">{e(p["category"])}</span>'
+        f'<li><a href="{p["path"]}">'
+        + (f'<img class="thumb" src="{p["path"]}{p["images"][0][0]}" alt="{e(p["images"][0][1])}" width="240" height="126" loading="lazy">' if p["images"] else "")
+        + f'<span class="tag">{e(p["category"])}</span>'
         f'<strong>{e(p["title"])}</strong><span class="excerpt">{e(p["description"])}</span>'
         f'<time datetime="{p["date"]}">{p["date"]}</time></a></li>'
         for p in posts) + "</ul>"
@@ -355,8 +361,25 @@ def body_for(key, page):
         related = [q for q in POSTS if q["category"] == p["category"] and q["slug"] != p["slug"]][:3]
         rel = f'<section class="related"><h2>함께 읽으면 좋은 글</h2>{post_cards(related)}</section>' if related else ""
         cat = CATEGORY_PATH.get(p["category"], "/column/")
-        return (f'<p class="answer-box"><strong>핵심 요약</strong> {e(p["summary"])}</p>'
-                f'<article class="post">{p["body_html"]}</article>'
+        imgs = p["images"]
+
+        def fig(i):
+            if len(imgs) <= i:
+                return ""
+            f, alt, w, h = imgs[i]
+            return (f'<figure class="post-img"><img src="{p["path"]}{f}" alt="{e(alt)}" width="{w}" height="{h}"'
+                    f'{" loading=lazy" if i else ""}><figcaption>{e(alt)}</figcaption></figure>')
+        body_html = p["body_html"]
+        if len(imgs) > 2:
+            if "<h2>정리</h2>" in body_html:
+                body_html = body_html.replace("<h2>정리</h2>", fig(2) + "<h2>정리</h2>", 1)
+            else:
+                body_html += fig(2)
+        return (fig(0)
+                + f'<p class="answer-box"><strong>핵심 요약</strong> {e(p["summary"])}</p>'
+                + f'<article class="post">{body_html}</article>'
+                + fig(1)
+                + ''
                 + (faq_html([(f["q"], f["a"]) for f in p["faq"]]) if p["faq"] else "")
                 + f'<p class="more"><a href="{cat}">{e(p["category"])} 분야 안내 →</a> · <a href="/column/">칼럼 목록 →</a></p>'
                 + rel)
@@ -380,6 +403,8 @@ def render(key, page):
             "datePublished": str(p["date"]), "dateModified": str(p.get("updated", p["date"])),
             "author": {"@id": f"{DOMAIN}/#lawyer"}, "publisher": {"@id": f"{DOMAIN}/#office"},
             "mainEntityOfPage": url, "inLanguage": "ko-KR", "articleSection": p["category"],
+            "image": [{"@type": "ImageObject", "url": f"{DOMAIN}{p['path']}{f}", "caption": alt, "width": w, "height": h}
+                      for f, alt, w, h in p["images"]],
         })
         if p["faq"]:
             blocks.append(jsonld_faq([(f["q"], f["a"]) for f in p["faq"]]))
@@ -393,6 +418,13 @@ def render(key, page):
         f'<a href="/{k}/"{" aria-current=page" if k == key else ""}>{e(t)}</a>' for k, t in NAV
     )
     plain_h1 = page["h1"].replace("<br>", " ")
+    og_image = ""
+    if page.get("post") and page["post"]["images"]:
+        f, alt, w, h = page["post"]["images"][0]
+        src = f"{DOMAIN}{page['post']['path']}{f}"
+        og_image = (f'<meta property="og:image" content="{src}">\n<meta property="og:image:width" content="{w}">\n'
+                    f'<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{e(alt)}">\n'
+                    f'<meta name="twitter:card" content="summary_large_image">\n')
     return f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -408,7 +440,7 @@ def render(key, page):
 <meta property="og:title" content="{e(page['title'])}">
 <meta property="og:description" content="{e(page['description'])}">
 <meta property="og:url" content="{url}">
-<meta name="author" content="변호사 {e(LAWYER)}">
+{og_image}<meta name="author" content="변호사 {e(LAWYER)}">
 <meta name="naver-site-verification" content="{e(CFG.get('naver_verification', ''))}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
@@ -452,6 +484,10 @@ def build():
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
+    host = DOMAIN.split("://", 1)[1]
+    for p in POSTS:
+        p["images"] = images.make_post_images(OUT / "column" / p["slug"], p, LAWYER,
+                                              "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""))
     for key, page in PAGES.items():
         target = OUT / page["path"].strip("/") / "index.html" if page["path"] != "/" else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -468,7 +504,6 @@ def build():
     for name in ["style.css", "favicon.svg"]:
         shutil.copy(ROOT / "src" / name, OUT / name)
 
-    host = DOMAIN.split("://", 1)[1]
     (OUT / "CNAME").write_text(host + "\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "robots.txt").write_text(
@@ -477,10 +512,13 @@ def build():
     urls = "".join(
         f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{max(UPDATED, newest) if p['path'] in ('/', '/column/') else UPDATED}</lastmod></url>"
         for p in PAGES.values())
-    urls += "".join(f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{p.get('updated', p['date'])}</lastmod></url>" for p in POSTS)
+    urls += "".join(
+        f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{p.get('updated', p['date'])}</lastmod>"
+        + "".join(f"<image:image><image:loc>{DOMAIN}{p['path']}{f}</image:loc></image:image>" for f, *_ in p["images"])
+        + "</url>" for p in POSTS)
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
-        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', encoding="utf-8")
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{urls}</urlset>\n', encoding="utf-8")
 
     # llms.txt: AI 검색(GEO)용 사이트 요약
     lines = [f"# {BRAND} - 변호사 {LAWYER}", "",
