@@ -27,8 +27,15 @@ MUTED = (91, 101, 115)
 LINE = (227, 230, 234)
 
 
+FALLBACK = {"Black": "Bold", "Medium": "Regular", "DemiLight": "Regular", "Light": "Regular"}
+
+
 def _font(weight, size):
-    return ImageFont.truetype(str(FONT_DIR / f"NotoSansCJK-{weight}.ttc"), size, index=KR)
+    # 우분투 fonts-noto-cjk 패키지에는 Regular·Bold만 있어 나머지는 대체
+    path = FONT_DIR / f"NotoSansCJK-{weight}.ttc"
+    if not path.exists():
+        path = FONT_DIR / f"NotoSansCJK-{FALLBACK.get(weight, 'Regular')}.ttc"
+    return ImageFont.truetype(str(path), size, index=KR)
 
 
 def available():
