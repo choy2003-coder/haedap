@@ -115,3 +115,29 @@ section { margin-bottom: 48px; }
   .post-list li a { grid-template-columns: 240px 1fr; column-gap: 20px; }
   .post-list .thumb { grid-row: span 4; }
 }
+
+.subs { margin-bottom: 40px; }
+.sub-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.sub-card { display: grid; gap: 4px; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); text-decoration: none; color: var(--ink); }
+.sub-card:hover { border-color: var(--accent); }
+.sub-card strong { font-size: 18px; color: var(--accent); }
+.sub-card span { font-size: 14px; color: var(--muted); }
+.sub-card.tool { background: var(--soft); border-color: var(--gold); }
+.calc { background: var(--soft); border-radius: var(--radius); padding: 24px; }
+.calc-row { display: grid; gap: 6px; margin: 0 0 16px; border: 0; padding: 0; }
+.calc-row label, .calc-row legend { font-weight: 600; font-size: 15px; margin-bottom: 4px; }
+.calc input, .calc select, .calc textarea { font: inherit; padding: 12px 14px; border: 1px solid #c9ced4; border-radius: 8px; background: #fff; width: 100%; }
+.kid { display: grid; grid-template-columns: 56px 1fr; align-items: center; gap: 10px; margin-bottom: 8px; }
+.btn-calc { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: var(--radius); padding: 14px 22px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; }
+.btn-line { background: #fff; border: 1px solid var(--accent); color: var(--accent); border-radius: 8px; padding: 8px 14px; font: inherit; cursor: pointer; }
+.calc-result { background: #fff; border: 2px solid var(--accent); border-radius: var(--radius); padding: 20px; margin-top: 20px; }
+.calc-result table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 15px; }
+.calc-result td, .calc-result th { border-bottom: 1px solid var(--line); padding: 8px; text-align: left; }
+.calc-big { font-size: 16px; }
+.calc-big strong { font-size: 28px; color: var(--accent); }
+.calc-warn { color: #8a5a00; font-size: 14px; }
+.calc-note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+.topic-block { margin: 32px 0; }
+.cta-light .btn { border-color: var(--accent); color: var(--accent); }
+.cta-light .btn-primary { background: var(--accent); color: #fff; }
+.foot-links a { color: #d9c49f; }

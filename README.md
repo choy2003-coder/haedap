@@ -8,6 +8,11 @@ BK법률사무소 최염 변호사(이혼·형사) 홈페이지. GitHub Actions�
 - 칼럼마다 이미지 3장(대표 썸네일·핵심 요약 카드·정리표 인포그래픽)을 `images.py`가 자동 생성 → 본문·og:image·이미지 사이트맵에 반영
 - 칼럼은 Claude 예약 작업이 주 2회(화·금) 새로 써서 `posts/`에 올립니다
 
+## 페이지 구성
+- 세부 분야 페이지: `pages/*.md` (parent: divorce|criminal) → `/divorce/<slug>/`, `/criminal/<slug>/`
+- 양육비 계산기: `src/calculator.html` (서울가정법원 2021년 산정기준표, 2022.3.1. 시행) → `/tools/child-support-calculator/`
+- 상담 문의: `src/contact.html` → `/contact/` (서버 저장 없음, 문자 앱으로 전송)
+
 ## 고치는 곳
 - 사무소 정보: `site.json`
 - 분야 페이지·FAQ: `build.py`

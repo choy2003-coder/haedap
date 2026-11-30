@@ -1,0 +1,89 @@
+<section class="calc" id="calc">
+  <h2>양육비 계산하기</h2>
+  <form id="calc-form" onsubmit="return false">
+    <div class="calc-row">
+      <label for="inc-a">양육하는 부모의 월 소득 (세전, 만 원)</label>
+      <input id="inc-a" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 250">
+    </div>
+    <div class="calc-row">
+      <label for="inc-b">양육비를 줄 부모의 월 소득 (세전, 만 원)</label>
+      <input id="inc-b" type="number" inputmode="numeric" min="0" step="10" placeholder="예: 450">
+    </div>
+    <fieldset class="calc-row">
+      <legend>자녀 만 나이</legend>
+      <div id="kids">
+        <div class="kid"><span>첫째</span><input type="number" min="0" max="18" inputmode="numeric" placeholder="만 나이" aria-label="첫째 만 나이"></div>
+      </div>
+      <button type="button" class="btn-line" id="add-kid">+ 자녀 추가</button>
+    </fieldset>
+    <button type="button" class="btn-calc" id="run">계산하기</button>
+  </form>
+  <div id="result" class="calc-result" hidden aria-live="polite"></div>
+  <p class="calc-note">서울가정법원 「2021년 양육비 산정기준표」(2022. 3. 1. 시행)의 표준양육비를 기준으로 한 <strong>참고용 계산</strong>입니다. 실제 양육비는 자녀 수, 거주 지역, 학비·의료비, 부모의 재산 등 가산·감산 요소에 따라 법원이 정하므로 결과와 다를 수 있습니다. 입력한 값은 이 화면에서만 계산되며 어디에도 저장되거나 전송되지 않습니다.</p>
+</section>
+<script>
+(function () {
+  // 자녀 1인 월 표준양육비(만 원). 행: 부모 합산 세전소득 구간, 열: 자녀 만 나이 구간
+  var BANDS = ["0~199만 원", "200~299만 원", "300~399만 원", "400~499만 원", "500~599만 원", "600~699만 원",
+               "700~799만 원", "800~899만 원", "900~999만 원", "1,000~1,199만 원", "1,200만 원 이상"];
+  var AGES = ["0~2세", "3~5세", "6~8세", "9~11세", "12~14세", "15~18세"];
+  var T = [
+    [62.1, 63.1, 64.8, 66.7, 67.9, 70.3],
+    [75.2, 75.9, 76.7, 78.2, 79.0, 95.7],
+    [94.5, 94.9, 95.9, 98.8, 99.8, 122.7],
+    [109.8, 111.3, 114.0, 116.3, 128.0, 140.2],
+    [124.5, 126.6, 129.2, 131.8, 142.3, 160.4],
+    [140.1, 142.2, 147.9, 149.4, 159.8, 179.4],
+    [158.2, 159.8, 161.4, 163.0, 171.1, 196.4],
+    [178.9, 180.7, 185.0, 188.7, 198.4, 216.3],
+    [199.7, 201.7, 206.5, 213.7, 215.9, 224.6],
+    [209.5, 211.6, 213.7, 218.0, 222.3, 254.0],
+    [220.7, 224.5, 231.2, 240.5, 247.6, 288.3]
+  ];
+  function band(total) { return total >= 1200 ? 10 : total >= 1000 ? 9 : Math.floor(total / 100) < 2 ? 0 : Math.floor(total / 100) - 1; }
+  function ageIdx(a) { return a <= 2 ? 0 : a <= 5 ? 1 : a <= 8 ? 2 : a <= 11 ? 3 : a <= 14 ? 4 : 5; }
+  function won(v) { return Math.round(v * 10000).toLocaleString("ko-KR") + "원"; }
+  var names = ["첫째", "둘째", "셋째", "넷째"];
+  document.getElementById("add-kid").addEventListener("click", function () {
+    var box = document.getElementById("kids");
+    var n = box.children.length;
+    if (n >= 4) return;
+    var d = document.createElement("div");
+    d.className = "kid";
+    d.innerHTML = '<span>' + names[n] + '</span><input type="number" min="0" max="18" inputmode="numeric" placeholder="만 나이" aria-label="' + names[n] + ' 만 나이">';
+    box.appendChild(d);
+    if (n + 1 >= 4) this.hidden = true;
+  });
+  document.getElementById("run").addEventListener("click", function () {
+    var a = parseFloat(document.getElementById("inc-a").value) || 0;
+    var b = parseFloat(document.getElementById("inc-b").value) || 0;
+    var out = document.getElementById("result");
+    var ages = Array.prototype.map.call(document.querySelectorAll("#kids input"), function (i) { return i.value === "" ? null : parseInt(i.value, 10); })
+      .filter(function (v) { return v !== null && v >= 0 && v <= 18; });
+    if (a + b <= 0 || !ages.length) {
+      out.hidden = false;
+      out.innerHTML = "<p>부모 소득과 자녀 만 나이를 입력해 주세요. (만 19세부터는 성년이라 양육비 산정 대상이 아닙니다.)</p>";
+      return;
+    }
+    var total = a + b, bi = band(total), ratio = b / total, sum = 0, rows = "";
+    ages.forEach(function (age, i) {
+      var v = T[bi][ageIdx(age)];
+      sum += v;
+      rows += "<tr><td>" + names[i] + " (만 " + age + "세, " + AGES[ageIdx(age)] + ")</td><td>" + won(v) + "</td></tr>";
+    });
+    var share = sum * ratio;
+    out.hidden = false;
+    out.innerHTML =
+      '<p class="calc-big">양육비를 줄 부모의 예상 분담액<br><strong>월 약 ' + won(share) + '</strong></p>' +
+      '<table><tr><th>구분</th><th>표준양육비(월)</th></tr>' + rows +
+      '<tr><td>합계</td><td>' + won(sum) + '</td></tr></table>' +
+      '<p>부모 합산 소득 월 ' + total.toLocaleString("ko-KR") + '만 원 → 기준표 「' + BANDS[bi] + '」 구간<br>' +
+      '분담 비율 = ' + b.toLocaleString("ko-KR") + ' ÷ ' + total.toLocaleString("ko-KR") + ' = ' + (ratio * 100).toFixed(1) + '%<br>' +
+      '계산식: 표준양육비 합계 × 분담 비율</p>' +
+      (bi === 10 ? '<p class="calc-warn">합산 소득 1,200만 원 이상은 기준표의 최저 금액으로 계산했습니다. 실제로는 소득과 생활 수준을 반영해 더 많이 정해질 수 있습니다.</p>' : '') +
+      (ages.length > 1 ? '<p class="calc-warn">자녀가 둘 이상이면 법원이 가산·감산 요소를 반영해 조정할 수 있습니다.</p>' : '') +
+      '<p><a class="btn-calc" href="/contact/">이 결과로 상담 문의하기</a></p>';
+    out.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+})();
+</script>

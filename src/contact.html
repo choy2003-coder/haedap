@@ -1,0 +1,54 @@
+<section class="calc" id="contact-form">
+  <h2>문자로 상담 신청하기</h2>
+  <form id="cform" onsubmit="return false">
+    <div class="calc-row">
+      <label for="c-type">사건 종류</label>
+      <select id="c-type">
+        <option>이혼(협의·재판)</option><option>재산분할</option><option>양육권·양육비</option><option>상간소송</option>
+        <option>경찰·검찰 조사</option><option>음주운전</option><option>성범죄</option><option>사기·재산범죄</option>
+        <option>고소 대리(피해자)</option><option>기타</option>
+      </select>
+    </div>
+    <div class="calc-row">
+      <label for="c-name">성함 (또는 호칭)</label>
+      <input id="c-name" type="text" maxlength="20" placeholder="예: 김OO">
+    </div>
+    <div class="calc-row">
+      <label for="c-time">연락받기 편한 시간</label>
+      <input id="c-time" type="text" maxlength="30" placeholder="예: 평일 저녁 7시 이후">
+    </div>
+    <div class="calc-row">
+      <label for="c-msg">간단한 상황 (선택)</label>
+      <textarea id="c-msg" rows="4" maxlength="300" placeholder="자세한 내용은 상담 때 말씀하셔도 됩니다."></textarea>
+    </div>
+    <button type="button" class="btn-calc" id="c-send">문자 앱으로 보내기</button>
+  </form>
+  <div id="c-out" class="calc-result" hidden></div>
+  <p class="calc-note">이 양식은 입력한 내용을 서버에 저장하지 않습니다. 버튼을 누르면 휴대폰 문자 앱이 열리고, 내용을 확인한 뒤 직접 보내시면 됩니다. 민감한 내용은 상담 때 말씀해 주셔도 됩니다.</p>
+</section>
+<script>
+(function () {
+  var TO = "__MOBILE__";
+  function text() {
+    var g = function (id) { return document.getElementById(id).value.trim(); };
+    return "[홈페이지 상담 신청]\n사건: " + g("c-type") + "\n이름: " + (g("c-name") || "-") +
+      "\n연락 가능 시간: " + (g("c-time") || "-") + (g("c-msg") ? "\n내용: " + g("c-msg") : "");
+  }
+  document.getElementById("c-send").addEventListener("click", function () {
+    var body = text();
+    var mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    var sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? "&" : "?";
+    if (mobile) { location.href = "sms:" + TO + sep + "body=" + encodeURIComponent(body); return; }
+    var out = document.getElementById("c-out");
+    out.hidden = false;
+    out.innerHTML = "<p>PC에서는 문자 앱을 열 수 없어요. 아래 내용을 복사해 <strong>" + TO.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3") +
+      "</strong>로 문자를 보내시거나 카카오톡으로 보내 주세요.</p><textarea rows='6' readonly id='c-copy'></textarea>" +
+      "<p><button type='button' class='btn-line' id='c-copy-btn'>내용 복사</button></p>";
+    document.getElementById("c-copy").value = body;
+    document.getElementById("c-copy-btn").addEventListener("click", function () {
+      var t = document.getElementById("c-copy"); t.select();
+      try { navigator.clipboard.writeText(t.value); this.textContent = "복사됨"; } catch (e) { document.execCommand("copy"); }
+    });
+  });
+})();
+</script>

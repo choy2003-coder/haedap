@@ -146,7 +146,8 @@ PAGES = {
     },
 }
 
-NAV = [("divorce", "이혼"), ("criminal", "형사"), ("column", "칼럼"), ("lawyer", "변호사 소개"), ("faq", "자주 묻는 질문")]
+NAV = [("divorce", "이혼"), ("criminal", "형사"), ("column", "칼럼"), ("calculator", "양육비 계산기"), ("lawyer", "변호사 소개"), ("contact", "상담 문의")]
+NAV_PATH = {"calculator": "/tools/child-support-calculator/"}
 
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -175,7 +176,54 @@ def load_posts():
 
 
 POSTS = load_posts()
+
+
+def load_areas():
+    """pages/*.md 세부 분야 페이지 → /divorce/<slug>/, /criminal/<slug>/"""
+    areas = []
+    for f in sorted((ROOT / "pages").glob("*.md")):
+        _, fm, body = f.read_text(encoding="utf-8").split("---", 2)
+        meta = yaml.safe_load(fm)
+        meta["date"] = dt.date.fromisoformat(UPDATED)
+        meta["body_md"] = body
+        meta["body_html"] = markdown.markdown(body, extensions=["tables"])
+        meta["path"] = f"/{meta['parent']}/{meta['slug']}/"
+        meta["images"] = []
+        meta.setdefault("faq", [])
+        areas.append(meta)
+    return areas
+
+
+AREAS = load_areas()
+
+CALC_FAQ = [
+    ("양육비 산정기준표는 언제 기준인가요?",
+     "현재 법원 실무에서 쓰는 기준표는 서울가정법원이 2021년 12월 22일 공표하고 2022년 3월 1일부터 시행 중인 「2021년 양육비 산정기준표」입니다."),
+    ("소득은 세전인가요, 세후인가요?",
+     "2021년 기준표는 부모 각자의 세전 소득을 합산해 구간을 정합니다. 영업소득이 있다면 그 금액도 포함합니다."),
+    ("계산 결과대로 양육비가 정해지나요?",
+     "기준표는 법원이 참고하는 기준일 뿐 법적 구속력이 있는 금액은 아닙니다. 법원은 자녀 수, 거주 지역, 학비·의료비, 부모의 재산 등을 고려해 가산하거나 감산합니다."),
+]
 CATEGORY_PATH = {"이혼": "/divorce/", "형사": "/criminal/"}
+
+PAGES["calculator"] = {
+    "path": "/tools/child-support-calculator/",
+    "title": f"양육비 계산기 (2021년 산정기준표 기준) | {BRAND}",
+    "description": "부모 소득과 자녀 나이를 넣으면 서울가정법원 양육비 산정기준표로 예상 양육비와 분담액을 계산합니다. 이혼 전문변호사 최염이 만든 계산 도구입니다.",
+    "h1": "양육비 계산기",
+    "lead": "부모의 월 소득과 자녀 나이만 넣으면 법원 기준표로 예상 양육비를 바로 계산해 드립니다.",
+    "body": "calculator",
+    "faq": CALC_FAQ,
+}
+
+PAGES["contact"] = {
+    "path": "/contact/",
+    "title": f"상담 문의 | {BRAND}",
+    "description": "이혼·형사 사건 상담 문의. 전화, 카카오톡, 문자로 24시간 상담 신청을 받습니다.",
+    "h1": "상담 문의",
+    "lead": "편한 방법으로 연락 주세요. 24시간 상담 신청을 받습니다.",
+    "body": "contact",
+}
 
 PAGES["column"] = {
     "path": "/column/",
@@ -356,9 +404,26 @@ def body_for(key, page):
         return faq_html(DIVORCE_FAQ, "이혼") + faq_html(CRIMINAL_FAQ, "형사")
     if kind == "column":
         return post_cards(POSTS)
+    if kind == "calculator":
+        return ((ROOT / "src" / "calculator.html").read_text(encoding="utf-8")
+                + '<section class="topic-block"><h2>계산 방법</h2><p>① 부모 두 사람의 월 세전 소득을 더해 기준표의 소득 구간을 찾고, '
+                '② 자녀 나이 구간에 해당하는 표준양육비를 확인한 뒤, ③ 양육비를 줄 부모의 소득 비율만큼 곱해 분담액을 계산합니다.</p>'
+                '<p>양육비를 받지 못하고 있다면 <a href="/column/child-support-unpaid/">양육비를 안 줄 때 받아내는 방법</a>을, '
+                '양육권이 걱정된다면 <a href="/divorce/custody/">양육권·친권 판단 기준</a>을 함께 보세요.</p></section>'
+                + faq_html(page["faq"])
+                + '<p class="calc-note">출처: 서울가정법원 「2021년 양육비 산정기준표」(2021. 12. 22. 공표, 2022. 3. 1. 시행)</p>')
+    if kind == "contact":
+        mobile = CFG.get("mobile", "").replace("-", "")
+        form = (ROOT / "src" / "contact.html").read_text(encoding="utf-8").replace("__MOBILE__", mobile)
+        ways = '<section class="topic-block"><h2>바로 연락하기</h2><div class="cta cta-light">' + contact_items() + "</div>"
+        if CFG.get("address"):
+            ways += f'<p>방문 상담: {e(OFFICE)} · {e(CFG["address"])} (방문 전 예약 부탁드립니다)</p>'
+        return ways + "</section>" + form
     if kind == "post":
         p = page["post"]
         related = [q for q in POSTS if q["category"] == p["category"] and q["slug"] != p["slug"]][:3]
+        if p.get("parent"):
+            related = [q for q in POSTS if q["category"] == p["category"]][:3]
         rel = f'<section class="related"><h2>함께 읽으면 좋은 글</h2>{post_cards(related)}</section>' if related else ""
         cat = CATEGORY_PATH.get(p["category"], "/column/")
         imgs = p["images"]
@@ -385,6 +450,12 @@ def body_for(key, page):
                 + rel)
     secs = "".join(f"<section class='topic'><h2>{e(h)}</h2><p>{e(p)}</p></section>"
                    for h, p in page["sections"])
+    subs = [a for a in AREAS if a["parent"] == key]
+    tools = '<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>' if key == "divorce" else ""
+    if subs or tools:
+        secs = ('<section class="subs"><h2>세부 안내</h2><div class="sub-grid">' + tools
+                + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["title"])}</span></a>' for a in subs)
+                + "</div></section>") + secs
     return f'<div class="topics">{secs}</div>' + faq_html(page["faq"])
 
 
@@ -415,7 +486,7 @@ def render(key, page):
         f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>' for b in blocks
     )
     nav = "".join(
-        f'<a href="/{k}/"{" aria-current=page" if k == key else ""}>{e(t)}</a>' for k, t in NAV
+        f'<a href="{NAV_PATH.get(k, "/" + k + "/")}"{" aria-current=page" if k == key else ""}>{e(t)}</a>' for k, t in NAV
     )
     plain_h1 = page["h1"].replace("<br>", " ")
     og_image = ""
@@ -471,6 +542,7 @@ def render(key, page):
 <footer class="site-footer">
   <div class="wrap">
     <dl class="office">{office_lines()}</dl>
+    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/contact/">상담 문의</a></p>
     <p class="disclaimer">{e(DISCLAIMER)}</p>
     <p class="copy">© {e(OFFICE)} · 변호사 {e(LAWYER)} · 광고책임변호사 {e(LAWYER)}</p>
   </div>
@@ -488,6 +560,9 @@ def build():
     for p in POSTS:
         p["images"] = images.make_post_images(OUT / "column" / p["slug"], p, LAWYER,
                                               "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""))
+    for a in AREAS:
+        a["images"] = images.make_post_images(OUT / a["parent"] / a["slug"], a, LAWYER,
+                                              "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""))
     for key, page in PAGES.items():
         target = OUT / page["path"].strip("/") / "index.html" if page["path"] != "/" else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -500,6 +575,13 @@ def build():
         target = OUT / "column" / p["slug"] / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render("column", page), encoding="utf-8")
+
+    for a in AREAS:
+        page = {"path": a["path"], "title": f'{a["title"]} | {a["category"]} 전문변호사 {LAWYER}', "description": a["description"],
+                "h1": e(a["h1"]), "lead": a["title"], "body": "post", "post": a, "updated": UPDATED}
+        target = OUT / a["parent"] / a["slug"] / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render(a["parent"], page), encoding="utf-8")
 
     for name in ["style.css", "favicon.svg"]:
         shutil.copy(ROOT / "src" / name, OUT / name)
@@ -515,7 +597,7 @@ def build():
     urls += "".join(
         f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{p.get('updated', p['date'])}</lastmod>"
         + "".join(f"<image:image><image:loc>{DOMAIN}{p['path']}{f}</image:loc></image:image>" for f, *_ in p["images"])
-        + "</url>" for p in POSTS)
+        + "</url>" for p in POSTS + AREAS)
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{urls}</urlset>\n', encoding="utf-8")
@@ -537,6 +619,10 @@ def build():
     lines += ["", "## 페이지"]
     for k, p in PAGES.items():
         lines.append(f"- [{p['title']}]({DOMAIN}{p['path']}): {p['description']}")
+    lines += ["", "## 세부 분야 안내"]
+    for a in AREAS:
+        lines.append(f"- [{a['title']}]({DOMAIN}{a['path']}): {a['summary']}")
+    lines += ["", "## 도구", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:

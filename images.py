@@ -85,12 +85,12 @@ def _footer(draw, w, h, lawyer, brand_line, domain):
     draw.text((w - 60 - draw.textlength(domain, font=f), h - 56), domain, font=f, fill=(217, 196, 159))
 
 
-def hero(path, title, category, lawyer, brand_line, domain):
+def hero(path, title, category, lawyer, brand_line, domain, label="칼럼"):
     w, h = 1200, 630
     im = Image.new("RGB", (w, h), GREEN)
     d = ImageDraw.Draw(im)
     d.rectangle([60, 70, 60 + 8, 70 + 40], fill=GOLD)
-    d.text((84, 66), f"{category} 칼럼", font=_font("Bold", 30), fill=(217, 196, 159))
+    d.text((84, 66), f"{category} {label}", font=_font("Bold", 30), fill=(217, 196, 159))
     _text_block(d, (60, 150), title, _font("Bold", 62), w - 120, WHITE, gap=1.32, max_lines=4)
     _footer(d, w, h, lawyer, brand_line, domain)
     im.save(path, "PNG", optimize=True)
@@ -171,8 +171,8 @@ def make_post_images(out_dir, post, lawyer, brand_line, domain_host):
     slug, title, cat = post["slug"], post["title"], post["category"]
     made = []
     f1 = f"{slug}-thumbnail.png"
-    hero(out_dir / f1, title, cat, lawyer, brand_line, domain_host)
-    made.append((f1, f"{title} - {cat} 전문변호사 {lawyer} 칼럼 대표 이미지", 1200, 630))
+    hero(out_dir / f1, title, cat, lawyer, brand_line, domain_host, "분야 안내" if post.get("parent") else "칼럼")
+    made.append((f1, f"{title} - {cat} 전문변호사 {lawyer} {'안내' if post.get('parent') else '칼럼'} 대표 이미지", 1200, 630))
     f2 = f"{slug}-summary.png"
     summary_card(out_dir / f2, title, post["summary"], [q["q"] for q in post.get("faq", [])],
                  lawyer, brand_line, domain_host)
