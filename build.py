@@ -1,0 +1,428 @@
+"""haedap.com 정적 사이트 생성기.
+
+사무소 정보는 site.json, 페이지 내용은 아래 PAGES에서 고칩니다.
+실행: python3 build.py  →  docs/ 폴더에 완성된 사이트가 만들어집니다.
+GitHub Pages는 main 브랜치의 /docs 폴더를 공개합니다.
+"""
+import html
+import json
+import shutil
+from pathlib import Path
+
+ROOT = Path(__file__).parent
+OUT = ROOT / "docs"
+CFG = json.loads((ROOT / "site.json").read_text(encoding="utf-8"))
+
+DOMAIN = CFG["domain"].rstrip("/")
+LAWYER = CFG["lawyer"]
+BRAND = CFG["brand"]
+OFFICE = CFG["office_name"] or f"변호사 {LAWYER}"
+UPDATED = CFG["updated"]
+
+CREDENTIALS = [
+    "대한변호사협회 등록 이혼 전문변호사",
+    "대한변호사협회 등록 형사법 전문변호사",
+    "제55회 사법시험 합격",
+    "사법연수원 제45기 수료",
+]
+
+DISCLAIMER = (
+    "이 사이트의 글은 일반적인 법률 정보이며, 개별 사건에 대한 법률 자문이 아닙니다. "
+    "사건의 결과는 사실관계와 증거에 따라 달라지므로 구체적인 판단은 상담을 통해 받으시기 바랍니다."
+)
+
+# ---------------------------------------------------------------- FAQ
+DIVORCE_FAQ = [
+    ("협의이혼은 신청부터 이혼까지 얼마나 걸리나요?",
+     "가정법원에 협의이혼 의사확인을 신청한 뒤 숙려기간을 거쳐야 합니다. "
+     "미성년 자녀가 있으면 3개월, 없으면 1개월이 원칙입니다(민법 제836조의2). "
+     "가정폭력처럼 급박한 사정이 있으면 기간이 줄거나 면제될 수 있습니다."),
+    ("상대방이 이혼을 거부하면 어떻게 하나요?",
+     "협의가 안 되면 가정법원에 재판상 이혼을 청구합니다. "
+     "배우자의 부정행위, 악의의 유기, 심히 부당한 대우, 3년 이상 생사불명, "
+     "그 밖에 혼인을 계속하기 어려운 중대한 사유가 법이 정한 이혼 사유입니다(민법 제840조)."),
+    ("재산분할은 언제까지 청구할 수 있나요?",
+     "이혼한 날부터 2년 안에 청구해야 하며, 이 기간이 지나면 권리가 사라집니다(민법 제839조의2). "
+     "혼인 중 함께 형성하거나 유지한 재산이 대상이고, 각자의 기여도에 따라 비율이 정해집니다."),
+    ("양육비는 어떻게 정해지나요?",
+     "법원은 부모의 소득과 자녀의 나이 등을 반영한 양육비 산정기준표를 참고해 정합니다. "
+     "정해진 양육비를 주지 않으면 이행명령, 직접지급명령 같은 절차로 받아낼 수 있습니다."),
+    ("배우자의 외도 상대방에게도 위자료를 청구할 수 있나요?",
+     "부정행위로 혼인생활이 침해되었다면 배우자뿐 아니라 그 상대방에게도 손해배상(위자료)을 청구할 수 있습니다. "
+     "이혼을 하지 않는 경우에도 청구할 수 있으며, 증거를 적법하게 확보하는 것이 중요합니다."),
+]
+
+CRIMINAL_FAQ = [
+    ("경찰에서 출석 요구를 받았는데 혼자 가도 되나요?",
+     "갈 수는 있지만, 첫 조사에서 한 진술은 이후 수사와 재판에서 계속 근거로 쓰입니다. "
+     "피의자는 조사에 변호인을 참여시킬 권리가 있으므로(형사소송법 제243조의2), "
+     "출석 전에 사실관계를 정리하고 변호인과 함께 가는 것을 권합니다."),
+    ("조사에서 진술을 거부해도 불이익이 없나요?",
+     "피의자에게는 진술거부권이 있고, 수사기관은 조사 전에 이를 알려야 합니다. "
+     "다만 언제 어떤 부분을 진술할지는 사건마다 전략이 다르므로 변호인과 상의해 정하는 것이 좋습니다."),
+    ("구속영장이 청구되면 어떻게 되나요?",
+     "판사가 피의자를 직접 심문하는 영장실질심사가 열립니다. "
+     "도주나 증거인멸 우려가 없다는 점, 주거와 직업이 일정하다는 점 등을 자료로 보여주는 것이 핵심입니다."),
+    ("피해자와 합의하면 사건이 끝나나요?",
+     "피해자가 처벌을 원하지 않으면 공소를 제기할 수 없는 반의사불벌죄나, 고소가 있어야 하는 친고죄는 합의로 사건이 끝날 수 있습니다. "
+     "그 밖의 범죄는 합의해도 처벌이 면제되지는 않지만, 처분과 양형에 중요한 사정으로 반영됩니다."),
+    ("범죄 피해를 입었는데 고소는 어떻게 하나요?",
+     "경찰서나 검찰청에 고소장을 제출합니다. "
+     "피해 사실, 가해자, 증거를 정리해 제출해야 수사가 빠르게 진행되며, 변호사가 고소 대리와 피해자 조사 동석을 맡을 수 있습니다."),
+]
+
+# ---------------------------------------------------------------- PAGES
+PAGES = {
+    "index": {
+        "path": "/",
+        "title": f"{BRAND} | 이혼·형사 전문변호사 {LAWYER}",
+        "description": (f"대한변협 등록 이혼 전문변호사·형사법 전문변호사 {LAWYER}. "
+                        "협의이혼, 재판상 이혼, 재산분할, 양육권부터 경찰 조사, 구속, 형사재판까지 상담합니다."),
+        "h1": "이혼과 형사 사건,<br>해답을 함께 찾습니다",
+        "lead": (f"대한변호사협회에 이혼 전문변호사와 형사법 전문변호사로 등록된 {LAWYER} 변호사가 "
+                 "사건의 처음부터 끝까지 함께합니다."),
+        "body": "home",
+    },
+    "divorce": {
+        "path": "/divorce/",
+        "title": f"이혼 전문변호사 {LAWYER} | 협의이혼·재산분할·양육권 | {BRAND}",
+        "description": ("협의이혼 절차, 재판상 이혼 사유, 재산분할 청구기간, 양육비 산정, 상간자 위자료까지. "
+                        f"대한변협 등록 이혼 전문변호사 {LAWYER}가 정리했습니다."),
+        "h1": "이혼",
+        "lead": "이혼은 감정과 재산, 자녀의 미래가 함께 걸린 문제입니다. 지금 단계에서 무엇을 준비해야 하는지부터 정리해 드립니다.",
+        "sections": [
+            ("협의이혼", "부부가 이혼과 자녀 문제에 합의했다면 가정법원의 의사확인을 거쳐 이혼할 수 있습니다. "
+                       "재산분할과 양육 조건을 서면으로 정리해 두어야 이혼 뒤 분쟁을 막을 수 있습니다."),
+            ("재판상 이혼", "상대방이 이혼을 거부하거나 조건이 맞지 않으면 소송으로 진행합니다. "
+                         "법이 정한 이혼 사유를 증거로 입증하는 것이 핵심입니다."),
+            ("재산분할", "부동산, 예금, 주식, 퇴직금, 사업체 등 혼인 중 형성한 재산을 기여도에 따라 나눕니다. "
+                       "상대방의 재산을 파악하기 어렵다면 법원의 재산명시·조회 절차를 활용합니다."),
+            ("양육권·양육비·면접교섭", "법원은 자녀의 복리를 기준으로 친권자와 양육자를 정합니다. "
+                                 "양육비와 면접교섭 방법도 구체적으로 정해 두는 것이 좋습니다."),
+            ("위자료·상간자 소송", "배우자의 부정행위나 부당한 대우로 받은 정신적 손해를 청구합니다. "
+                              "외도 상대방을 상대로 한 소송도 함께 검토합니다."),
+        ],
+        "faq": DIVORCE_FAQ,
+    },
+    "criminal": {
+        "path": "/criminal/",
+        "title": f"형사법 전문변호사 {LAWYER} | 경찰조사·구속·형사재판 | {BRAND}",
+        "description": ("경찰 출석 요구, 피의자 조사 변호인 참여, 구속영장실질심사, 합의, 형사재판, 고소 대리까지. "
+                        f"대한변협 등록 형사법 전문변호사 {LAWYER}가 정리했습니다."),
+        "h1": "형사",
+        "lead": "형사 사건은 첫 조사의 대응이 결과를 크게 좌우합니다. 수사 단계부터 재판까지 단계별로 함께 대응합니다.",
+        "sections": [
+            ("수사 단계 대응", "경찰·검찰 출석 전 사실관계와 증거를 정리하고, 피의자 조사에 변호인으로 참여합니다."),
+            ("구속 대응", "영장실질심사 준비, 구속적부심, 보석 청구로 신병 확보에 대응합니다."),
+            ("형사재판", "공소사실을 다투는 사건은 증거와 법리로 무죄를 다투고, "
+                       "인정하는 사건은 양형 자료를 충실히 준비합니다."),
+            ("피해자 고소 대리", "고소장 작성과 제출, 피해자 조사 동석, 손해배상 청구까지 피해자 편에서 진행합니다."),
+            ("주요 사건 유형", "성범죄, 사기·횡령 등 재산범죄, 폭행·상해, 음주운전·교통사고, 가정폭력 사건 등."),
+        ],
+        "faq": CRIMINAL_FAQ,
+    },
+    "lawyer": {
+        "path": "/lawyer/",
+        "title": f"변호사 소개 | {LAWYER} 변호사 | {BRAND}",
+        "description": (f"{LAWYER} 변호사 약력. 제55회 사법시험 합격, 사법연수원 제45기 수료, "
+                        "대한변호사협회 등록 이혼 전문변호사·형사법 전문변호사."),
+        "h1": f"{LAWYER} 변호사",
+        "lead": "의뢰인의 이야기를 끝까지 듣고, 지금 할 수 있는 가장 현실적인 방법을 함께 찾습니다.",
+        "body": "lawyer",
+    },
+    "faq": {
+        "path": "/faq/",
+        "title": f"자주 묻는 질문 | 이혼·형사 | {BRAND}",
+        "description": "이혼과 형사 사건에서 가장 많이 묻는 질문을 관련 법 조항과 함께 짧게 정리했습니다.",
+        "h1": "자주 묻는 질문",
+        "lead": "상담에서 가장 많이 받는 질문을 짧게 정리했습니다.",
+        "body": "faq",
+    },
+}
+
+NAV = [("divorce", "이혼"), ("criminal", "형사"), ("lawyer", "변호사 소개"), ("faq", "자주 묻는 질문")]
+
+
+def e(s):
+    return html.escape(s, quote=True)
+
+
+def contact_items():
+    items = []
+    if CFG["phone"]:
+        items.append(f'<a class="btn btn-primary" href="tel:{e(CFG["phone"].replace("-", ""))}">전화 상담 {e(CFG["phone"])}</a>')
+    if CFG.get("mobile"):
+        items.append(f'<a class="btn" href="tel:{e(CFG["mobile"].replace("-", ""))}">휴대폰 {e(CFG["mobile"])}</a>')
+    if CFG["kakao_url"]:
+        items.append(f'<a class="btn btn-kakao" href="{e(CFG["kakao_url"])}" rel="noopener">카카오톡 상담</a>')
+    if CFG["email"]:
+        items.append(f'<a class="btn" href="mailto:{e(CFG["email"])}">이메일 문의</a>')
+    if not items:
+        items.append('<span class="btn btn-disabled">상담 연락처 준비 중</span>')
+    return "\n".join(items)
+
+
+def office_lines():
+    rows = [("사무소", OFFICE)]
+    if CFG["address"]:
+        rows.append(("주소", CFG["address"]))
+    if CFG["phone"]:
+        rows.append(("대표전화", CFG["phone"]))
+    if CFG.get("mobile"):
+        rows.append(("휴대폰", CFG["mobile"]))
+    if CFG["hours"]:
+        rows.append(("상담 시간", CFG["hours"]))
+    return "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in rows)
+
+
+def jsonld_business():
+    data = {
+        "@context": "https://schema.org",
+        "@type": "LegalService",
+        "@id": f"{DOMAIN}/#office",
+        "name": OFFICE,
+        "alternateName": BRAND,
+        "url": f"{DOMAIN}/",
+        "description": PAGES["index"]["description"],
+        "areaServed": {"@type": "Country", "name": "대한민국"},
+        "knowsAbout": ["이혼", "재산분할", "양육권", "양육비", "위자료", "상간자 소송",
+                       "형사소송", "경찰조사", "구속영장실질심사", "고소 대리"],
+        "employee": {"@id": f"{DOMAIN}/#lawyer"},
+    }
+    if CFG["phone"]:
+        data["telephone"] = CFG["phone"]
+    if CFG["email"]:
+        data["email"] = CFG["email"]
+    if CFG["address"]:
+        data["address"] = {"@type": "PostalAddress", "streetAddress": "서초대로56길 22, 2층",
+                           "addressLocality": "서초구", "addressRegion": "서울특별시", "addressCountry": "KR"}
+    if CFG["kakao_url"]:
+        data["sameAs"] = [CFG["kakao_url"]]
+    if CFG["hours"].startswith("24"):
+        data["openingHoursSpecification"] = {
+            "@type": "OpeningHoursSpecification",
+            "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+            "opens": "00:00", "closes": "23:59"}
+    return data
+
+
+def jsonld_person():
+    return {
+        "@context": "https://schema.org",
+        "@type": "Person",
+        "@id": f"{DOMAIN}/#lawyer",
+        "name": LAWYER,
+        "jobTitle": "변호사",
+        "url": f"{DOMAIN}/lawyer/",
+        "worksFor": {"@id": f"{DOMAIN}/#office"},
+        "knowsAbout": ["이혼", "가사소송", "형사법", "형사소송"],
+        "hasCredential": [
+            {"@type": "EducationalOccupationalCredential", "name": c,
+             "recognizedBy": {"@type": "Organization", "name": "대한변호사협회"}}
+            for c in CREDENTIALS[:2]
+        ],
+        "alumniOf": {"@type": "Organization", "name": "사법연수원"},
+    }
+
+
+def jsonld_faq(faq):
+    return {
+        "@context": "https://schema.org",
+        "@type": "FAQPage",
+        "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}}
+            for q, a in faq
+        ],
+    }
+
+
+def jsonld_breadcrumb(page):
+    if page["path"] == "/":
+        return None
+    return {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": BRAND, "item": f"{DOMAIN}/"},
+            {"@type": "ListItem", "position": 2, "name": page["h1"].replace("<br>", " "),
+             "item": f"{DOMAIN}{page['path']}"},
+        ],
+    }
+
+
+def faq_html(faq, heading="자주 묻는 질문"):
+    items = "".join(
+        f'<details class="faq-item"><summary><h3>{e(q)}</h3></summary><p>{e(a)}</p></details>'
+        for q, a in faq
+    )
+    return f'<section class="faq"><h2>{e(heading)}</h2>{items}</section>'
+
+
+def body_for(key, page):
+    kind = page.get("body")
+    if kind == "home":
+        cards = [
+            ("divorce", "이혼", "협의이혼 · 재판상 이혼 · 재산분할 · 양육권 · 양육비 · 위자료 · 상간자 소송"),
+            ("criminal", "형사", "경찰·검찰 조사 동행 · 구속 대응 · 형사재판 · 합의 · 피해자 고소 대리"),
+        ]
+        card_html = "".join(
+            f'<a class="card" href="/{k}/"><h2>{e(t)}</h2><p>{e(d)}</p><span class="more">자세히 보기 →</span></a>'
+            for k, t, d in cards
+        )
+        steps = [
+            ("상담 예약", "전화나 메시지로 사건 개요와 가능한 시간을 남겨 주세요."),
+            ("사건 검토", "자료를 함께 보며 쟁점과 예상되는 절차를 설명드립니다."),
+            ("대응 방향 결정", "비용과 일정, 선택할 수 있는 방법을 비교해 함께 정합니다."),
+        ]
+        step_html = "".join(f"<li><strong>{e(t)}</strong><span>{e(d)}</span></li>" for t, d in steps)
+        mixed = DIVORCE_FAQ[:2] + CRIMINAL_FAQ[:2]
+        return (
+            f'<section class="cards">{card_html}</section>'
+            f'<section class="creds"><h2>{e(LAWYER)} 변호사</h2><ul>'
+            + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
+            + '</ul><a class="more" href="/lawyer/">변호사 소개 →</a></section>'
+            f'<section class="steps"><h2>상담은 이렇게 진행됩니다</h2><ol>{step_html}</ol></section>'
+            + faq_html(mixed)
+            + '<p class="more-faq"><a href="/faq/">질문 전체 보기 →</a></p>'
+        )
+    if kind == "lawyer":
+        return (
+            '<section class="profile"><h2>약력</h2><ul>'
+            + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
+            + "</ul></section>"
+            '<section class="profile"><h2>주요 업무</h2><ul>'
+            "<li>이혼·가사: 협의이혼, 재판상 이혼, 재산분할, 친권·양육권, 양육비, 위자료, 상간자 소송</li>"
+            "<li>형사: 수사 단계 변호, 구속 대응, 형사재판, 피해자 고소 대리</li>"
+            "</ul></section>"
+        )
+    if kind == "faq":
+        return faq_html(DIVORCE_FAQ, "이혼") + faq_html(CRIMINAL_FAQ, "형사")
+    secs = "".join(f"<section class='topic'><h2>{e(h)}</h2><p>{e(p)}</p></section>"
+                   for h, p in page["sections"])
+    return f'<div class="topics">{secs}</div>' + faq_html(page["faq"])
+
+
+def render(key, page):
+    url = f"{DOMAIN}{page['path']}"
+    blocks = [jsonld_business(), jsonld_person()]
+    if page.get("faq"):
+        blocks.append(jsonld_faq(page["faq"]))
+    if key == "faq":
+        blocks.append(jsonld_faq(DIVORCE_FAQ + CRIMINAL_FAQ))
+    bc = jsonld_breadcrumb(page)
+    if bc:
+        blocks.append(bc)
+    ld = "\n".join(
+        f'<script type="application/ld+json">{json.dumps(b, ensure_ascii=False)}</script>' for b in blocks
+    )
+    nav = "".join(
+        f'<a href="/{k}/"{" aria-current=page" if k == key else ""}>{e(t)}</a>' for k, t in NAV
+    )
+    plain_h1 = page["h1"].replace("<br>", " ")
+    return f"""<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(page['title'])}</title>
+<meta name="description" content="{e(page['description'])}">
+<link rel="canonical" href="{url}">
+<meta name="robots" content="index, follow, max-snippet:-1">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:site_name" content="{e(BRAND)}">
+<meta property="og:title" content="{e(page['title'])}">
+<meta property="og:description" content="{e(page['description'])}">
+<meta property="og:url" content="{url}">
+<meta name="author" content="변호사 {e(LAWYER)}">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+{ld}
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="logo" href="/">{e(BRAND)}<small>변호사 {e(LAWYER)}</small></a>
+    <nav>{nav}</nav>
+  </div>
+</header>
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">대한변협 등록 이혼 전문변호사 · 형사법 전문변호사</p>
+      <h1>{page['h1']}</h1>
+      <p class="lead">{e(page['lead'])}</p>
+      <div class="cta">{contact_items()}</div>
+    </div>
+  </section>
+  <div class="wrap content">
+    {body_for(key, page)}
+    <p class="byline">글쓴이: 변호사 {e(LAWYER)} · 최종 수정 <time datetime="{UPDATED}">{UPDATED}</time></p>
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <dl class="office">{office_lines()}</dl>
+    <p class="disclaimer">{e(DISCLAIMER)}</p>
+    <p class="copy">© {e(OFFICE)} · 변호사 {e(LAWYER)} · 광고책임변호사 {e(LAWYER)}</p>
+  </div>
+</footer>
+</body>
+</html>
+"""
+
+
+def build():
+    if OUT.exists():
+        shutil.rmtree(OUT)
+    OUT.mkdir()
+    for key, page in PAGES.items():
+        target = OUT / page["path"].strip("/") / "index.html" if page["path"] != "/" else OUT / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render(key, page), encoding="utf-8")
+
+    for name in ["style.css", "favicon.svg"]:
+        shutil.copy(ROOT / "src" / name, OUT / name)
+
+    host = DOMAIN.split("://", 1)[1]
+    (OUT / "CNAME").write_text(host + "\n", encoding="utf-8")
+    (OUT / ".nojekyll").write_text("", encoding="utf-8")
+    (OUT / "robots.txt").write_text(
+        f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
+    urls = "".join(
+        f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{UPDATED}</lastmod></url>" for p in PAGES.values())
+    (OUT / "sitemap.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n'
+        f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', encoding="utf-8")
+
+    # llms.txt: AI 검색(GEO)용 사이트 요약
+    lines = [f"# {BRAND} - 변호사 {LAWYER}", "",
+             f"> {PAGES['index']['description']}", "", "## 변호사 정보"]
+    lines += [f"- {c}" for c in CREDENTIALS]
+    if CFG["address"]:
+        lines.append(f"- 사무소 주소: {CFG['address']}")
+    if CFG["phone"]:
+        lines.append(f"- 대표전화: {CFG['phone']}")
+    if CFG.get("mobile"):
+        lines.append(f"- 휴대폰: {CFG['mobile']}")
+    if CFG["hours"]:
+        lines.append(f"- 상담 시간: {CFG['hours']}")
+    if CFG["kakao_url"]:
+        lines.append(f"- 카카오톡 상담: {CFG['kakao_url']}")
+    lines += ["", "## 페이지"]
+    for k, p in PAGES.items():
+        lines.append(f"- [{p['title']}]({DOMAIN}{p['path']}): {p['description']}")
+    lines += ["", "## 자주 묻는 질문"]
+    for q, a in DIVORCE_FAQ + CRIMINAL_FAQ:
+        lines.append(f"- {q} {a}")
+    (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    (OUT / "404.html").write_text(
+        render("faq", {**PAGES["faq"], "title": f"페이지를 찾을 수 없습니다 | {BRAND}",
+                       "h1": "페이지를 찾을 수 없습니다", "lead": "주소가 바뀌었거나 삭제된 페이지입니다. 아래에서 원하시는 내용을 찾아보세요."}),
+        encoding="utf-8")
+    print("built:", sorted(str(p.relative_to(OUT)) for p in OUT.rglob("*") if p.is_file()))
+
+
+if __name__ == "__main__":
+    build()
