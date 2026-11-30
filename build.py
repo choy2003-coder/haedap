@@ -78,9 +78,9 @@ PAGES = {
         "title": f"{BRAND} | 이혼·형사 전문변호사 {LAWYER}",
         "description": (f"대한변협 등록 이혼 전문변호사·형사법 전문변호사 {LAWYER}. "
                         "협의이혼, 재판상 이혼, 재산분할, 양육권부터 경찰 조사, 구속, 형사재판까지 상담합니다."),
-        "h1": "이혼과 형사 사건,<br>해답을 함께 찾습니다",
+        "h1": "이혼과 형사 사건,<br>처음부터 끝까지 함께합니다",
         "lead": (f"대한변호사협회에 이혼 전문변호사와 형사법 전문변호사로 등록된 {LAWYER} 변호사가 "
-                 "사건의 처음부터 끝까지 함께합니다."),
+                 "직접 상담하고 사건을 맡습니다."),
         "body": "home",
     },
     "divorce": {
@@ -181,8 +181,7 @@ def jsonld_business():
         "@type": "LegalService",
         "@id": f"{DOMAIN}/#office",
         "name": OFFICE,
-        "alternateName": BRAND,
-        "url": f"{DOMAIN}/",
+                "url": f"{DOMAIN}/",
         "description": PAGES["index"]["description"],
         "areaServed": {"@type": "Country", "name": "대한민국"},
         "knowsAbout": ["이혼", "재산분할", "양육권", "양육비", "위자료", "상간자 소송",
