@@ -191,6 +191,7 @@ def load_areas():
         meta["images"] = []
         meta.setdefault("faq", [])
         areas.append(meta)
+    areas.sort(key=lambda a: (a["parent"] != "divorce", a.get("order", 99)))
     return areas
 
 
