@@ -11,5 +11,20 @@
   "hours": "24시간 상담 가능",
   "updated": "2026-11-30",
   "naver_verification": "b3321fefa5bf0c0a288cf19836ed1ef2beaf52f7",
-  "indexnow_key": "75ceb2e6ebee418c08d3beb83f4622f9"
+  "indexnow_key": "75ceb2e6ebee418c08d3beb83f4622f9",
+  "office_same_as": [
+    "https://www.lawnwinner.com/",
+    "https://bk-lawoffice.com/",
+    "https://xn--hu5b1dm87a38c.com/"
+  ],
+  "person_same_as": [
+    "https://www.wikidata.org/wiki/Q142271175",
+    "https://bk-lawoffice.com/about/",
+    "https://www.lawnwinner.com/",
+    "https://xn--hu5b1dm87a38c.com/",
+    "https://www.lawtalk.co.kr/directory/profile/8902-%EC%B5%9C%EC%97%BC",
+    "https://www.lawandgood.com/lawyers/1107-%EC%B5%9C%EC%97%BC",
+    "https://www.linkedin.com/in/choi-yum",
+    "https://blog.naver.com/choy2003"
+  ]
 }

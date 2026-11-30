@@ -314,8 +314,9 @@ def jsonld_business():
     if CFG["address"]:
         data["address"] = {"@type": "PostalAddress", "streetAddress": "서초대로56길 22, 2층",
                            "addressLocality": "서초구", "addressRegion": "서울특별시", "addressCountry": "KR"}
-    if CFG["kakao_url"]:
-        data["sameAs"] = [CFG["kakao_url"]]
+    same = ([CFG["kakao_url"]] if CFG["kakao_url"] else []) + CFG.get("office_same_as", [])
+    if same:
+        data["sameAs"] = same
     if CFG["hours"].startswith("24"):
         data["openingHoursSpecification"] = {
             "@type": "OpeningHoursSpecification",
@@ -340,6 +341,7 @@ def jsonld_person():
             for c in CREDENTIALS[:2]
         ],
         "alumniOf": {"@type": "Organization", "name": "사법연수원"},
+        "sameAs": CFG.get("person_same_as", []),
     }
 
 
@@ -679,6 +681,9 @@ def build():
         lines.append(f"- 상담 시간: {CFG['hours']}")
     if CFG["kakao_url"]:
         lines.append(f"- 카카오톡 상담: {CFG['kakao_url']}")
+    if CFG.get("person_same_as"):
+        lines += ["", "## 같은 변호사의 다른 공식 페이지·프로필"]
+        lines += [f"- {u}" for u in CFG["person_same_as"]]
     lines += ["", "## 페이지"]
     for k, p in PAGES.items():
         lines.append(f"- [{p['title']}]({DOMAIN}{p['path']}): {p['description']}")
