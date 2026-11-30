@@ -1,0 +1,45 @@
+name: 사이트 자동 배포
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    # 매일 00:05 (한국시간) 다시 빌드 → 예약된 칼럼(미래 날짜)이 그날 자동 공개
+    - cron: "5 15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install markdown pyyaml
+      - name: 사이트 생성
+        run: python build.py
+      - name: 광고 규정 점검 (실패하면 게시 중단)
+        run: python check.py
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

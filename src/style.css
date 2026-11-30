@@ -89,3 +89,19 @@ section { margin-bottom: 48px; }
   .btn { flex: 1 1 100%; text-align: center; }
   .logo small { display: none; }
 }
+
+.post-list { list-style: none; padding: 0; margin: 0 0 16px; border-top: 1px solid var(--line); }
+.post-list li a { display: grid; gap: 4px; padding: 18px 0; border-bottom: 1px solid var(--line); text-decoration: none; color: var(--ink); }
+.post-list li a:hover strong { color: var(--accent); }
+.post-list .tag { font-size: 13px; font-weight: 700; color: var(--gold); }
+.post-list strong { font-size: 18px; line-height: 1.5; }
+.post-list .excerpt { color: var(--muted); font-size: 15px; }
+.post-list time { color: var(--muted); font-size: 13px; }
+.answer-box { background: var(--soft); border-left: 4px solid var(--accent); padding: 18px 20px; border-radius: 0 var(--radius) var(--radius) 0; margin: 0 0 32px; }
+.answer-box strong { display: block; color: var(--accent); margin-bottom: 4px; }
+.post { margin-bottom: 40px; }
+.post h2 { font-size: 22px; margin: 36px 0 10px; }
+.post table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 15px; }
+.post th, .post td { border-bottom: 1px solid var(--line); padding: 10px 8px; text-align: left; }
+.post th { background: var(--soft); }
+.muted { color: var(--muted); }

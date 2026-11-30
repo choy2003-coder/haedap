@@ -1,8 +1,15 @@
 # haedaplaw.com
 
-BK법률사무소 최염 변호사(이혼·형사) 홈페이지.
+BK법률사무소 최염 변호사(이혼·형사) 홈페이지. GitHub Actions가 자동으로 만들고 배포합니다.
 
+## 어떻게 돌아가나
+- `main`에 올리면 → Actions가 `build.py`로 사이트 생성 → `check.py`로 광고 규정 점검 → 통과하면 Pages에 배포
+- 매일 00:05(KST) 자동 재빌드 → 날짜가 미래인 칼럼은 그날 자동 공개(예약 게시)
+- 칼럼은 Claude 예약 작업이 주 2회(화·금) 새로 써서 `posts/`에 올립니다
+
+## 고치는 곳
 - 사무소 정보: `site.json`
-- 페이지 내용: `build.py`의 `PAGES`, FAQ
+- 분야 페이지·FAQ: `build.py`
+- 칼럼: `posts/YYYY-MM-DD-slug.md` (머리말: title, slug, date, category[이혼|형사], description, summary, faq)
 - 디자인: `src/style.css`
-- 사이트 생성: `python3 build.py` → `docs/` (GitHub Pages가 `main` 브랜치 `/docs`를 공개)
+- 금지 표현 목록: `check.py`

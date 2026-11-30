@@ -4,10 +4,14 @@
 실행: python3 build.py  →  docs/ 폴더에 완성된 사이트가 만들어집니다.
 GitHub Pages는 main 브랜치의 /docs 폴더를 공개합니다.
 """
+import datetime as dt
 import html
 import json
 import shutil
 from pathlib import Path
+
+import markdown
+import yaml
 
 ROOT = Path(__file__).parent
 OUT = ROOT / "docs"
@@ -140,7 +144,43 @@ PAGES = {
     },
 }
 
-NAV = [("divorce", "이혼"), ("criminal", "형사"), ("lawyer", "변호사 소개"), ("faq", "자주 묻는 질문")]
+NAV = [("divorce", "이혼"), ("criminal", "형사"), ("column", "칼럼"), ("lawyer", "변호사 소개"), ("faq", "자주 묻는 질문")]
+
+
+KST = dt.timezone(dt.timedelta(hours=9))
+TODAY = dt.datetime.now(KST).date()
+
+
+def load_posts():
+    """posts/*.md 를 읽어 오늘(KST) 이전 날짜 글만 최신순으로 돌려줍니다. 미래 날짜 글은 예약 게시."""
+    posts = []
+    for f in sorted((ROOT / "posts").glob("*.md")):
+        raw = f.read_text(encoding="utf-8")
+        _, fm, body = raw.split("---", 2)
+        meta = yaml.safe_load(fm)
+        date = meta["date"] if isinstance(meta["date"], dt.date) else dt.date.fromisoformat(str(meta["date"]))
+        if date > TODAY:
+            continue
+        meta["date"] = date
+        meta["body_html"] = markdown.markdown(body, extensions=["tables"])
+        meta["path"] = f"/column/{meta['slug']}/"
+        meta.setdefault("faq", [])
+        posts.append(meta)
+    posts.sort(key=lambda p: (p["date"], p["slug"]), reverse=True)
+    return posts
+
+
+POSTS = load_posts()
+CATEGORY_PATH = {"이혼": "/divorce/", "형사": "/criminal/"}
+
+PAGES["column"] = {
+    "path": "/column/",
+    "title": f"법률 칼럼 | 이혼·형사 | {BRAND}",
+    "description": "이혼과 형사 사건에서 실제로 많이 묻는 질문을 최염 변호사가 법 조항과 함께 정리한 칼럼입니다.",
+    "h1": "법률 칼럼",
+    "lead": "의뢰인들이 가장 많이 묻는 내용을 하나씩 정리합니다.",
+    "body": "column",
+}
 
 
 def e(s):
@@ -257,6 +297,16 @@ def faq_html(faq, heading="자주 묻는 질문"):
     return f'<section class="faq"><h2>{e(heading)}</h2>{items}</section>'
 
 
+def post_cards(posts):
+    if not posts:
+        return '<p class="muted">곧 첫 칼럼이 올라옵니다.</p>'
+    return '<ul class="post-list">' + "".join(
+        f'<li><a href="{p["path"]}"><span class="tag">{e(p["category"])}</span>'
+        f'<strong>{e(p["title"])}</strong><span class="excerpt">{e(p["description"])}</span>'
+        f'<time datetime="{p["date"]}">{p["date"]}</time></a></li>'
+        for p in posts) + "</ul>"
+
+
 def body_for(key, page):
     kind = page.get("body")
     if kind == "home":
@@ -281,6 +331,8 @@ def body_for(key, page):
             + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
             + '</ul><a class="more" href="/lawyer/">변호사 소개 →</a></section>'
             f'<section class="steps"><h2>상담은 이렇게 진행됩니다</h2><ol>{step_html}</ol></section>'
+            + f'<section class="latest"><h2>최근 칼럼</h2>{post_cards(POSTS[:4])}'
+            + '<a class="more" href="/column/">칼럼 전체 보기 →</a></section>'
             + faq_html(mixed)
             + '<p class="more-faq"><a href="/faq/">질문 전체 보기 →</a></p>'
         )
@@ -296,6 +348,18 @@ def body_for(key, page):
         )
     if kind == "faq":
         return faq_html(DIVORCE_FAQ, "이혼") + faq_html(CRIMINAL_FAQ, "형사")
+    if kind == "column":
+        return post_cards(POSTS)
+    if kind == "post":
+        p = page["post"]
+        related = [q for q in POSTS if q["category"] == p["category"] and q["slug"] != p["slug"]][:3]
+        rel = f'<section class="related"><h2>함께 읽으면 좋은 글</h2>{post_cards(related)}</section>' if related else ""
+        cat = CATEGORY_PATH.get(p["category"], "/column/")
+        return (f'<p class="answer-box"><strong>핵심 요약</strong> {e(p["summary"])}</p>'
+                f'<article class="post">{p["body_html"]}</article>'
+                + (faq_html([(f["q"], f["a"]) for f in p["faq"]]) if p["faq"] else "")
+                + f'<p class="more"><a href="{cat}">{e(p["category"])} 분야 안내 →</a> · <a href="/column/">칼럼 목록 →</a></p>'
+                + rel)
     secs = "".join(f"<section class='topic'><h2>{e(h)}</h2><p>{e(p)}</p></section>"
                    for h, p in page["sections"])
     return f'<div class="topics">{secs}</div>' + faq_html(page["faq"])
@@ -308,6 +372,17 @@ def render(key, page):
         blocks.append(jsonld_faq(page["faq"]))
     if key == "faq":
         blocks.append(jsonld_faq(DIVORCE_FAQ + CRIMINAL_FAQ))
+    if page.get("post"):
+        p = page["post"]
+        blocks.append({
+            "@context": "https://schema.org", "@type": "Article",
+            "headline": p["title"], "description": p["description"],
+            "datePublished": str(p["date"]), "dateModified": str(p.get("updated", p["date"])),
+            "author": {"@id": f"{DOMAIN}/#lawyer"}, "publisher": {"@id": f"{DOMAIN}/#office"},
+            "mainEntityOfPage": url, "inLanguage": "ko-KR", "articleSection": p["category"],
+        })
+        if p["faq"]:
+            blocks.append(jsonld_faq([(f["q"], f["a"]) for f in p["faq"]]))
     bc = jsonld_breadcrumb(page)
     if bc:
         blocks.append(bc)
@@ -327,7 +402,7 @@ def render(key, page):
 <meta name="description" content="{e(page['description'])}">
 <link rel="canonical" href="{url}">
 <meta name="robots" content="index, follow, max-snippet:-1">
-<meta property="og:type" content="website">
+<meta property="og:type" content="{"article" if page.get("post") else "website"}">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:site_name" content="{e(BRAND)}">
 <meta property="og:title" content="{e(page['title'])}">
@@ -337,6 +412,7 @@ def render(key, page):
 <meta name="naver-site-verification" content="{e(CFG.get('naver_verification', ''))}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
+<link rel="alternate" type="application/rss+xml" title="법률 칼럼" href="/rss.xml">
 {ld}
 </head>
 <body>
@@ -357,7 +433,7 @@ def render(key, page):
   </section>
   <div class="wrap content">
     {body_for(key, page)}
-    <p class="byline">글쓴이: 변호사 {e(LAWYER)} · 최종 수정 <time datetime="{UPDATED}">{UPDATED}</time></p>
+    <p class="byline">글쓴이: 변호사 {e(LAWYER)} · 최종 수정 <time datetime="{page.get("updated", UPDATED)}">{page.get("updated", UPDATED)}</time></p>
   </div>
 </main>
 <footer class="site-footer">
@@ -381,6 +457,14 @@ def build():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(key, page), encoding="utf-8")
 
+    for p in POSTS:
+        page = {"path": p["path"], "title": f'{p["title"]} | {BRAND}', "description": p["description"],
+                "h1": e(p["title"]), "lead": f'{p["category"]} 칼럼 · {p["date"]} · 변호사 {LAWYER}',
+                "body": "post", "post": p, "updated": str(p.get("updated", p["date"]))}
+        target = OUT / "column" / p["slug"] / "index.html"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(render("column", page), encoding="utf-8")
+
     for name in ["style.css", "favicon.svg"]:
         shutil.copy(ROOT / "src" / name, OUT / name)
 
@@ -389,8 +473,11 @@ def build():
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "robots.txt").write_text(
         f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
+    newest = str(POSTS[0]["date"]) if POSTS else UPDATED
     urls = "".join(
-        f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{UPDATED}</lastmod></url>" for p in PAGES.values())
+        f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{max(UPDATED, newest) if p['path'] in ('/', '/column/') else UPDATED}</lastmod></url>"
+        for p in PAGES.values())
+    urls += "".join(f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{p.get('updated', p['date'])}</lastmod></url>" for p in POSTS)
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n', encoding="utf-8")
@@ -412,10 +499,23 @@ def build():
     lines += ["", "## 페이지"]
     for k, p in PAGES.items():
         lines.append(f"- [{p['title']}]({DOMAIN}{p['path']}): {p['description']}")
+    if POSTS:
+        lines += ["", "## 칼럼"]
+        for p in POSTS:
+            lines.append(f"- [{p['title']}]({DOMAIN}{p['path']}) ({p['date']}): {p['summary']}")
     lines += ["", "## 자주 묻는 질문"]
     for q, a in DIVORCE_FAQ + CRIMINAL_FAQ:
         lines.append(f"- {q} {a}")
     (OUT / "llms.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    items = "".join(
+        f"<item><title>{e(p['title'])}</title><link>{DOMAIN}{p['path']}</link><guid>{DOMAIN}{p['path']}</guid>"
+        f"<pubDate>{dt.datetime.combine(p['date'], dt.time(9, 0), KST).strftime('%a, %d %b %Y %H:%M:%S +0900')}</pubDate>"
+        f"<description>{e(p['description'])}</description></item>" for p in POSTS[:20])
+    (OUT / "rss.xml").write_text(
+        f'<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>{e(BRAND)} 법률 칼럼</title>'
+        f'<link>{DOMAIN}/column/</link><description>이혼·형사 법률 칼럼</description><language>ko</language>{items}</channel></rss>\n',
+        encoding="utf-8")
 
     (OUT / "404.html").write_text(
         render("faq", {**PAGES["faq"], "title": f"페이지를 찾을 수 없습니다 | {BRAND}",
