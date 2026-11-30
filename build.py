@@ -645,7 +645,8 @@ def build():
     (OUT / "CNAME").write_text(host + "\n", encoding="utf-8")
     (OUT / ".nojekyll").write_text("", encoding="utf-8")
     (OUT / "robots.txt").write_text(
-        f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n", encoding="utf-8")
+        f"User-agent: *\nAllow: /\n\nSitemap: {DOMAIN}/sitemap.xml\n"
+        + (f"\n{CFG['daum_verification']}\n" if CFG.get("daum_verification") else ""), encoding="utf-8")
     newest = str(POSTS[0]["date"]) if POSTS else UPDATED
     urls = "".join(
         f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{max(UPDATED, newest) if p['path'] in ('/', '/column/') else UPDATED}</lastmod>"
