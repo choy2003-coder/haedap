@@ -381,6 +381,11 @@ def body_for(key, page):
         mixed = DIVORCE_FAQ[:2] + CRIMINAL_FAQ[:2]
         return (
             f'<section class="cards">{card_html}</section>'
+            '<section class="subs"><h2>자주 찾는 안내</h2><div class="sub-grid">'
+            '<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>'
+            + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["category"])} · {e(a["title"])}</span></a>' for a in AREAS)
+            + '<a class="sub-card" href="/contact/"><strong>상담 문의</strong><span>문자·전화·카카오톡으로 24시간 신청</span></a>'
+            + '</div></section>'
             f'<section class="creds"><h2>{e(LAWYER)} 변호사</h2><ul>'
             + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
             + '</ul><a class="more" href="/lawyer/">변호사 소개 →</a></section>'
