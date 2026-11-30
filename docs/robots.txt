@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://www.haedap.com/sitemap.xml
+Sitemap: https://www.haedaplaw.com/sitemap.xml

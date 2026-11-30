@@ -1,4 +1,4 @@
-# haedap.com
+# haedaplaw.com
 
 BK법률사무소 최염 변호사(이혼·형사) 홈페이지.
 
