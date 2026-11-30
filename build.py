@@ -185,6 +185,8 @@ def load_areas():
         _, fm, body = f.read_text(encoding="utf-8").split("---", 2)
         meta = yaml.safe_load(fm)
         meta["date"] = dt.date.fromisoformat(UPDATED)
+        if meta.get("updated"):
+            meta["updated"] = str(meta["updated"])
         meta["body_md"] = body
         meta["body_html"] = markdown.markdown(body, extensions=["tables"])
         meta["path"] = f"/{meta['parent']}/{meta['slug']}/"
@@ -584,7 +586,7 @@ def build():
 
     for a in AREAS:
         page = {"path": a["path"], "title": f'{a["title"]} | {a["category"]} 전문변호사 {LAWYER}', "description": a["description"],
-                "h1": e(a["h1"]), "lead": a["title"], "body": "post", "post": a, "updated": UPDATED}
+                "h1": e(a["h1"]), "lead": a["title"], "body": "post", "post": a, "updated": a.get("updated", UPDATED)}
         target = OUT / a["parent"] / a["slug"] / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(a["parent"], page), encoding="utf-8")
