@@ -334,6 +334,7 @@ def render(key, page):
 <meta property="og:description" content="{e(page['description'])}">
 <meta property="og:url" content="{url}">
 <meta name="author" content="변호사 {e(LAWYER)}">
+<meta name="naver-site-verification" content="{e(CFG.get('naver_verification', ''))}">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/style.css">
 {ld}
