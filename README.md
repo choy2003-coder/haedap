@@ -11,6 +11,8 @@ BK법률사무소 최염 변호사(이혼·형사) 홈페이지. GitHub Actions�
 ## 페이지 구성
 - 세부 분야·법원 안내 페이지: `pages/*.md` (parent: divorce|criminal, order로 순서, updated로 수정일) → `/divorce/<slug>/`, `/criminal/<slug>/`
 - 양육비 계산기: `src/calculator.html` (서울가정법원 2021년 산정기준표, 2022.3.1. 시행) → `/tools/child-support-calculator/`
+- 법률 기한 계산기: `src/deadline.html` → `/tools/deadline-calculator/?type=키` (민법 157·160·161조, 형소법 66조, 주말·양력 공휴일·대체공휴일 반영, 음력 공휴일 미반영)
+- 내 상황 찾기: `src/guide.html` → `/guide/` (질문 트리, 결과 예측 없음)
 - 상담 문의: `src/contact.html` → `/contact/` (서버 저장 없음, 문자 앱으로 전송)
 
 ## 고치는 곳

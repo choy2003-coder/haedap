@@ -219,6 +219,29 @@ PAGES["calculator"] = {
     "faq": CALC_FAQ,
 }
 
+PAGES["deadline"] = {
+    "path": "/tools/deadline-calculator/",
+    "title": f"법률 기한 계산기 (항소·정식재판·재산분할·상간소송) | {BRAND}",
+    "description": "약식명령 정식재판 청구, 형사·가사·민사 항소, 재산분할 청구 2년, 상간자 위자료 3년, 협의이혼 숙려기간 등 법률 기한의 마감일을 민법·형사소송법 계산 방식으로 계산합니다.",
+    "h1": "법률 기한 계산기",
+    "lead": "기준일만 넣으면 항소, 정식재판 청구, 재산분할 청구 같은 법률 기한의 마감일을 바로 알려드립니다.",
+    "body": "deadline",
+    "faq": [
+        ("기간은 어떻게 세나요?", "민법과 형사소송법은 기간의 첫날을 빼고 계산합니다. 예를 들어 7일 안에 항소해야 한다면 판결을 선고받은 다음 날부터 7일째 되는 날이 마지막 날입니다(민법 제157조, 형사소송법 제66조)."),
+        ("마지막 날이 주말이면요?", "기간의 마지막 날이 토요일이나 공휴일이면 그다음 날까지 기간이 늘어납니다(민법 제161조, 형사소송법 제66조 제3항). 이 계산기는 주말, 양력 공휴일과 그 대체공휴일은 자동 반영하지만, 설날·추석·부처님오신날(음력)과 임시공휴일은 직접 확인해야 합니다."),
+        ("기한을 넘기면 어떻게 되나요?", "항소·정식재판 청구 기간이나 재산분할 청구 기간 같은 기한을 넘기면 원칙적으로 그 권리를 행사할 수 없습니다. 본인의 책임 없는 사유로 늦었다면 예외 절차가 있을 수 있으니 바로 상담을 받아 보세요."),
+    ],
+}
+
+PAGES["guide"] = {
+    "path": "/guide/",
+    "title": f"내 상황 찾기 | 이혼·형사 어디서부터 시작할까 | {BRAND}",
+    "description": "질문 몇 개에 답하면 이혼, 양육비, 외도, 경찰 조사, 형사재판, 범죄 피해 등 내 상황에 맞는 안내 페이지와 기한 계산기를 찾아 드립니다.",
+    "h1": "내 상황 찾기",
+    "lead": "어디서부터 알아봐야 할지 막막하다면, 질문 몇 개로 지금 필요한 안내를 찾아 드립니다.",
+    "body": "guide",
+}
+
 PAGES["contact"] = {
     "path": "/contact/",
     "title": f"상담 문의 | {BRAND}",
@@ -385,6 +408,8 @@ def body_for(key, page):
         return (
             f'<section class="cards">{card_html}</section>'
             '<section class="subs"><h2>자주 찾는 안내</h2><div class="sub-grid">'
+            '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
+            '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>법률 기한 계산기</strong><span>항소·정식재판·재산분할 마감일 계산</span></a>'
             '<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>'
             + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["category"])} · {e(a["title"])}</span></a>' for a in AREAS)
             + '<a class="sub-card" href="/contact/"><strong>상담 문의</strong><span>문자·전화·카카오톡으로 24시간 신청</span></a>'
@@ -420,6 +445,10 @@ def body_for(key, page):
                 '양육권이 걱정된다면 <a href="/divorce/custody/">양육권·친권 판단 기준</a>을 함께 보세요.</p></section>'
                 + faq_html(page["faq"])
                 + '<p class="calc-note">출처: 서울가정법원 「2021년 양육비 산정기준표」(2021. 12. 22. 공표, 2022. 3. 1. 시행)</p>')
+    if kind == "deadline":
+        return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8") + faq_html(page["faq"]))
+    if kind == "guide":
+        return (ROOT / "src" / "guide.html").read_text(encoding="utf-8")
     if kind == "contact":
         mobile = CFG.get("mobile", "").replace("-", "")
         form = (ROOT / "src" / "contact.html").read_text(encoding="utf-8").replace("__MOBILE__", mobile)
@@ -459,7 +488,9 @@ def body_for(key, page):
     secs = "".join(f"<section class='topic'><h2>{e(h)}</h2><p>{e(p)}</p></section>"
                    for h, p in page["sections"])
     subs = [a for a in AREAS if a["parent"] == key]
-    tools = '<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>' if key == "divorce" else ""
+    tools = ('<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>' if key == "divorce" else "")
+    tools += '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>기한 계산기</strong><span>' + ("재산분할·상간소송·숙려기간 마감일" if key == "divorce" else "정식재판·항소·고소기간 마감일") + '</span></a>'
+    tools += '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
     if subs or tools:
         secs = ('<section class="subs"><h2>세부 안내</h2><div class="sub-grid">' + tools
                 + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["title"])}</span></a>' for a in subs)
@@ -550,7 +581,7 @@ def render(key, page):
 <footer class="site-footer">
   <div class="wrap">
     <dl class="office">{office_lines()}</dl>
-    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/contact/">상담 문의</a></p>
+    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/contact/">상담 문의</a></p>
     <p class="disclaimer">{e(DISCLAIMER)}</p>
     <p class="copy">© {e(OFFICE)} · 변호사 {e(LAWYER)} · 광고책임변호사 {e(LAWYER)}</p>
   </div>
@@ -630,7 +661,7 @@ def build():
     lines += ["", "## 세부 분야 안내"]
     for a in AREAS:
         lines.append(f"- [{a['title']}]({DOMAIN}{a['path']}): {a['summary']}")
-    lines += ["", "## 도구", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
+    lines += ["", "## 도구", f"- [법률 기한 계산기]({DOMAIN}/tools/deadline-calculator/): 정식재판 청구(7일), 형사 항소·상고(7일), 가사 항소(14일), 민사 항소(2주), 재산분할(2년), 상간자 위자료(3년), 협의이혼 숙려기간 마감일 계산", f"- [내 상황 찾기]({DOMAIN}/guide/): 질문에 답하면 맞는 안내 페이지로 연결", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:

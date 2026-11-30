@@ -1,0 +1,110 @@
+<section class="calc" id="deadline">
+  <h2>기한 계산하기</h2>
+  <form onsubmit="return false">
+    <div class="calc-row">
+      <label for="dl-type">무엇의 기한인가요?</label>
+      <select id="dl-type"></select>
+    </div>
+    <div class="calc-row">
+      <label for="dl-date" id="dl-label">기준일</label>
+      <input id="dl-date" type="date">
+      <small id="dl-hint" class="calc-note" style="margin:0"></small>
+    </div>
+    <button type="button" class="btn-calc" id="dl-run">마감일 계산하기</button>
+  </form>
+  <div id="dl-out" class="calc-result" hidden aria-live="polite"></div>
+  <p class="calc-note">민법 제157조·제160조·제161조와 형사소송법 제66조의 기간 계산 방식(첫날 빼고 계산, 마지막 날이 토요일·일요일·공휴일이면 다음 날로 연장)을 적용한 <strong>참고용 계산</strong>입니다. 주말·양력 공휴일과 그 대체공휴일은 반영하지만, 설날·추석(음력)·부처님오신날과 선거일 같은 임시공휴일은 자동으로 반영되지 않으니 달력에서 꼭 확인하세요. 송달일·고지일이 언제인지에 따라 결과가 달라질 수 있어, 실제 제출은 마감일보다 여유 있게 하시기 바랍니다.</p>
+</section>
+<script>
+(function () {
+  // unit: d(일) m(개월) y(년). label: 기준일 설명. law: 근거.
+  var ITEMS = [
+    { g: "형사", k: "summary", t: "약식명령 → 정식재판 청구", n: 7, u: "d", label: "약식명령을 송달받은 날", law: "형사소송법 제453조", link: "/criminal/seoul-central-court/" },
+    { g: "형사", k: "appeal-cr", t: "형사 1심 판결 → 항소", n: 7, u: "d", label: "판결을 선고받은 날", law: "형사소송법 제358조", link: "/criminal/seoul-central-court/" },
+    { g: "형사", k: "appeal-sup", t: "형사 2심 판결 → 상고", n: 7, u: "d", label: "판결을 선고받은 날", law: "형사소송법 제374조", link: "/criminal/seoul-central-court/" },
+    { g: "형사", k: "complaint", t: "친고죄 고소기간", n: 6, u: "m", label: "범인을 알게 된 날", law: "형사소송법 제230조", note: "대부분의 범죄는 친고죄가 아니어서 고소기간 제한이 없습니다. 친고죄(예: 모욕죄)에만 해당합니다.", link: "/column/police-summons/" },
+    { g: "이혼·가사", k: "appeal-fam", t: "가사소송 판결 → 항소", n: 14, u: "d", label: "판결서를 송달받은 날", law: "가사소송법 제19조", link: "/divorce/seoul-family-court/" },
+    { g: "이혼·가사", k: "property", t: "재산분할 청구", n: 2, u: "y", label: "이혼한 날", law: "민법 제839조의2 제3항", note: "제척기간이라 기간이 지나면 청구할 수 없습니다.", link: "/divorce/property-division/" },
+    { g: "이혼·가사", k: "adultery", t: "상간자 위자료 청구(소멸시효)", n: 3, u: "y", label: "부정행위와 상대방을 안 날", law: "민법 제766조 제1항", note: "부정행위가 있었던 날부터 10년이 지나도 청구할 수 없습니다.", link: "/divorce/adultery-lawsuit/" },
+    { g: "이혼·가사", k: "cool3", t: "협의이혼 숙려기간 (미성년 자녀 있음)", n: 3, u: "m", label: "법원에서 이혼 안내를 받은 날", law: "민법 제836조의2", result: "이 날이 지난 뒤에 이혼의사 확인을 받을 수 있습니다", link: "/divorce/seoul-family-court/" },
+    { g: "이혼·가사", k: "cool1", t: "협의이혼 숙려기간 (미성년 자녀 없음)", n: 1, u: "m", label: "법원에서 이혼 안내를 받은 날", law: "민법 제836조의2", result: "이 날이 지난 뒤에 이혼의사 확인을 받을 수 있습니다", link: "/divorce/seoul-family-court/" },
+    { g: "이혼·가사", k: "report", t: "협의이혼 신고", n: 3, u: "m", label: "확인서 등본을 받은 날", law: "가족관계의 등록 등에 관한 법률 제75조", note: "기간 안에 신고하지 않으면 확인의 효력이 없어집니다.", link: "/divorce/seoul-family-court/" },
+    { g: "민사", k: "appeal-civ", t: "민사 판결 → 항소", n: 2, u: "w", label: "판결서를 송달받은 날", law: "민사소송법 제396조", link: "/contact/" }
+  ];
+  // 날짜가 고정된 공휴일(MM-DD). 음력·대체공휴일은 미반영.
+  var FIXED = ["01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"];
+  var sel = document.getElementById("dl-type"), groups = {};
+  ITEMS.forEach(function (it, i) {
+    if (!groups[it.g]) { groups[it.g] = document.createElement("optgroup"); groups[it.g].label = it.g; sel.appendChild(groups[it.g]); }
+    var o = document.createElement("option"); o.value = i; o.textContent = it.t + " (" + it.n + { d: "일", w: "주", m: "개월", y: "년" }[it.u] + ")";
+    groups[it.g].appendChild(o);
+  });
+  var q = new URLSearchParams(location.search).get("type");
+  ITEMS.forEach(function (it, i) { if (it.k === q) sel.value = i; });
+  function sync() {
+    var it = ITEMS[sel.value];
+    document.getElementById("dl-label").textContent = it.label;
+    document.getElementById("dl-hint").textContent = "근거: " + it.law + (it.note ? " · " + it.note : "");
+  }
+  sel.addEventListener("change", sync); sync();
+  var d0 = document.getElementById("dl-date");
+  d0.value = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
+
+  function ymd(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+  function kdate(d) { return d.getFullYear() + "년 " + (d.getMonth() + 1) + "월 " + d.getDate() + "일 (" + "일월화수목금토"[d.getDay()] + ")"; }
+  function addMonths(start, n) {
+    // 민법 제160조: 기산일(=기준일 다음 날)의 해당일 전날 만료, 해당일이 없으면 그 달 말일 만료
+    var y = start.getFullYear(), m = start.getMonth() + n, day = start.getDate();
+    var target = new Date(y, m, 1), last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    if (day > last) return new Date(target.getFullYear(), target.getMonth(), last);
+    return new Date(target.getFullYear(), target.getMonth(), day - 1);
+  }
+  function deadline(base, it) {
+    var start = new Date(base.getFullYear(), base.getMonth(), base.getDate() + 1); // 첫날 불산입
+    if (it.u === "d") return new Date(base.getFullYear(), base.getMonth(), base.getDate() + it.n);
+    if (it.u === "w") return new Date(base.getFullYear(), base.getMonth(), base.getDate() + it.n * 7);
+    return addMonths(start, it.u === "y" ? it.n * 12 : it.n);
+  }
+  // 대체공휴일: 아래 공휴일이 토·일요일이면 그다음 첫 평일(공휴일 아닌 날)이 대체공휴일
+  var SUBST = ["03-01", "05-05", "08-15", "10-03", "10-09", "12-25"];
+  function isFixed(d) { return FIXED.indexOf(ymd(d).slice(5)) >= 0; }
+  function isSubstitute(d) {
+    if (d.getDay() === 0 || d.getDay() === 6 || isFixed(d)) return false;
+    for (var i = 1; i <= 3; i++) {
+      var p = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
+      if (SUBST.indexOf(ymd(p).slice(5)) >= 0 && (p.getDay() === 0 || p.getDay() === 6)) {
+        // p 다음 날부터 d 전날까지가 모두 휴일이어야 d가 첫 평일
+        var ok = true;
+        for (var j = 1; j < i; j++) { var m = new Date(p.getFullYear(), p.getMonth(), p.getDate() + j); if (!(m.getDay() === 0 || m.getDay() === 6 || isFixed(m))) ok = false; }
+        if (ok) return true;
+      }
+    }
+    return false;
+  }
+  function isOff(d) { return d.getDay() === 0 || d.getDay() === 6 || isFixed(d) || isSubstitute(d); }
+  document.getElementById("dl-run").addEventListener("click", function () {
+    var out = document.getElementById("dl-out"), it = ITEMS[sel.value];
+    if (!d0.value) { out.hidden = false; out.innerHTML = "<p>기준일을 선택해 주세요.</p>"; return; }
+    var p = d0.value.split("-").map(Number), base = new Date(p[0], p[1] - 1, p[2]);
+    var raw = deadline(base, it), end = new Date(raw), moved = false;
+    var extend = !it.result; // 숙려기간은 '지난 뒤' 기준이라 연장 개념 없음
+    while (extend && isOff(end)) { end.setDate(end.getDate() + 1); moved = true; }
+    var today = new Date(Date.now() + 9 * 3600e3); today = new Date(today.getUTCFullYear(), today.getUTCMonth(), today.getUTCDate());
+    var left = Math.round((end - today) / 86400000);
+    var status = left < 0 ? '<p class="calc-warn"><strong>이미 ' + (-left) + '일 지났습니다.</strong> 예외가 있는지 바로 상담을 받아 보세요.</p>'
+      : left === 0 ? '<p class="calc-warn"><strong>오늘이 마지막 날입니다.</strong></p>'
+      : '<p>오늘부터 <strong>' + left + '일</strong> 남았습니다.</p>';
+    out.hidden = false;
+    out.innerHTML =
+      '<p class="calc-big">' + (it.result ? "숙려기간 만료일" : "마감일") + '<br><strong>' + kdate(end) + '</strong></p>' +
+      (it.result ? '<p>' + it.result + '.</p>' : "") + status +
+      '<table><tr><td>기준일</td><td>' + kdate(base) + '</td></tr>' +
+      '<tr><td>기간</td><td>' + it.n + { d: "일", w: "주", m: "개월", y: "년" }[it.u] + ' (첫날 제외)</td></tr>' +
+      (moved ? '<tr><td>휴일 연장</td><td>' + kdate(raw) + '이 휴일이라 다음 평일로 연장</td></tr>' : "") +
+      '<tr><td>근거</td><td>' + it.law + '</td></tr></table>' +
+      (it.note ? '<p class="calc-warn">' + it.note + '</p>' : "") +
+      '<p><a href="' + it.link + '">관련 안내 보기 →</a></p>' +
+      '<p><a class="btn-calc" href="/contact/">기한이 걱정되면 상담 문의</a></p>';
+  });
+})();
+</script>

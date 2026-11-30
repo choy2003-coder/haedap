@@ -141,3 +141,9 @@ section { margin-bottom: 48px; }
 .cta-light .btn { border-color: var(--accent); color: var(--accent); }
 .cta-light .btn-primary { background: var(--accent); color: #fff; }
 .foot-links a { color: #d9c49f; }
+
+.guide-step { color: var(--gold); font-weight: 700; margin: 0; font-size: 14px; }
+.guide h2 { margin-top: 4px; }
+.guide-opts { display: grid; gap: 10px; margin: 16px 0; }
+.guide-opt { text-align: left; font: inherit; font-size: 17px; padding: 16px 18px; border: 1px solid #c9ced4; border-radius: var(--radius); background: #fff; cursor: pointer; }
+.guide-opt:hover, .guide-opt:focus { border-color: var(--accent); color: var(--accent); outline: none; }
