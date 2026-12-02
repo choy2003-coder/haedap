@@ -15,6 +15,7 @@ import yaml
 
 import images
 import ebook
+import widgets
 import static_tools
 
 ROOT = Path(__file__).parent
@@ -259,6 +260,15 @@ PAGES["checklists"] = {
     ],
 }
 
+PAGES["widgets"] = {
+    "path": "/widgets/",
+    "title": f"양육비·기한 계산기 퍼가기 (블로그·홈페이지용 무료 위젯) | {BRAND}",
+    "description": "양육비 계산기와 법률 기한 계산기를 블로그나 홈페이지에 그대로 붙일 수 있는 무료 위젯 코드입니다. 법원 기준이 바뀌면 자동으로 갱신됩니다.",
+    "h1": "계산기 퍼가기",
+    "lead": "양육비 계산기와 법률 기한 계산기를 내 블로그·홈페이지에 무료로 붙일 수 있습니다.",
+    "body": "widgets",
+}
+
 PAGES["contact"] = {
     "path": "/contact/",
     "title": f"상담 문의 | {BRAND}",
@@ -499,8 +509,11 @@ def body_for(key, page):
         books = "".join(f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>' for b in EBOOKS.values())
         books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
+    if kind == "widgets":
+        return widgets.page_body(DOMAIN)
     if kind == "calculator":
         return ((ROOT / "src" / "calculator.html").read_text(encoding="utf-8")
+                + '<p class="embed-cta"><a href="/widgets/#child-support">이 계산기를 내 블로그·홈페이지에 넣기 →</a></p>'
                 + '<section class="topic-block"><h2>계산 방법</h2><p>① 부모 두 사람의 월 세전 소득을 더해 기준표의 소득 구간을 찾고, '
                 '② 자녀 나이 구간에 해당하는 표준양육비를 확인한 뒤, ③ 양육비를 줄 부모의 소득 비율만큼 곱해 분담액을 계산합니다.</p>'
                 '<p>양육비를 받지 못하고 있다면 <a href="/column/child-support-unpaid/">양육비를 안 줄 때 받아내는 방법</a>을, '
@@ -508,7 +521,9 @@ def body_for(key, page):
                 + static_tools.child_support_html()
                 + faq_html(page["faq"]))
     if kind == "deadline":
-        return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8") + static_tools.deadline_html() + faq_html(page["faq"]))
+        return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8")
+                + '<p class="embed-cta"><a href="/widgets/#deadline">이 계산기를 내 블로그·홈페이지에 넣기 →</a></p>'
+                + static_tools.deadline_html() + faq_html(page["faq"]))
     if kind == "checklists":
         lists = json.loads((ROOT / "src" / "checklists.json").read_text(encoding="utf-8"))
         toc = '<nav class="sub-grid checklist-toc">' + "".join(
@@ -701,7 +716,7 @@ def render(key, page):
 <footer class="site-footer">
   <div class="wrap">
     <dl class="office">{office_lines()}</dl>
-    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/checklists/">준비서류</a> · <a href="/contact/">상담 문의</a></p>
+    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/checklists/">준비서류</a> · <a href="/widgets/">계산기 퍼가기</a> · <a href="/contact/">상담 문의</a></p>
     <p class="disclaimer">{e(DISCLAIMER)}</p>
     <p class="copy">© {e(LAWYER)} 변호사({e(OFFICE)}) · 광고책임변호사 {e(LAWYER)}</p>
   </div>
@@ -738,6 +753,7 @@ def build():
         target = OUT / page["path"].strip("/") / "index.html" if page["path"] != "/" else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(key, page), encoding="utf-8")
+    widgets.write(OUT, ROOT / "src", DOMAIN, LAWYER, CFG["office_name"] or OFFICE)
 
     for p in POSTS:
         page = {"path": p["path"], "title": f'{p["title"]} | {BRAND}', "description": p["description"],
@@ -811,7 +827,7 @@ def build():
     lines += ["", "## 세부 분야 안내"]
     for a in AREAS:
         lines.append(f"- [{a['title']}]({DOMAIN}{a['path']}): {a['summary']}")
-    lines += ["", "## 도구", f"- [법률 기한 계산기]({DOMAIN}/tools/deadline-calculator/): 정식재판 청구(7일), 형사 항소·상고(7일), 가사 항소(14일), 민사 항소(2주), 재산분할(2년), 상간자 위자료(3년), 협의이혼 숙려기간 마감일 계산", f"- [내 상황 찾기]({DOMAIN}/guide/): 질문에 답하면 맞는 안내 페이지로 연결", f"- [준비서류 체크리스트]({DOMAIN}/checklists/): 협의이혼 신청 서류, 이혼소송 준비 자료, 경찰 조사 출석 준비물, 고소장 제출 서류", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
+    lines += ["", "## 도구", f"- [법률 기한 계산기]({DOMAIN}/tools/deadline-calculator/): 정식재판 청구(7일), 형사 항소·상고(7일), 가사 항소(14일), 민사 항소(2주), 재산분할(2년), 상간자 위자료(3년), 협의이혼 숙려기간 마감일 계산", f"- [계산기 퍼가기]({DOMAIN}/widgets/): 양육비 계산기·기한 계산기를 블로그·홈페이지에 붙이는 무료 위젯 코드", f"- [내 상황 찾기]({DOMAIN}/guide/): 질문에 답하면 맞는 안내 페이지로 연결", f"- [준비서류 체크리스트]({DOMAIN}/checklists/): 협의이혼 신청 서류, 이혼소송 준비 자료, 경찰 조사 출석 준비물, 고소장 제출 서류", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
     if EBOOKS:
         lines += ["", "## 가이드북(PDF)"]
         lines += [f"- [{b['title']}]({DOMAIN}{b['path']}): 칼럼·분야 안내 {b['chapters']}개 장을 모은 PDF" for b in EBOOKS.values()]

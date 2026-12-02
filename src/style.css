@@ -170,3 +170,10 @@ section { margin-bottom: 48px; }
   .checklist label { padding: 6px 0; }
   a { color: #000; text-decoration: none; }
 }
+
+/* 계산기 퍼가기 */
+.embed-cta { margin: 10px 0 24px; font-size: 14.5px; }
+.embed-cta a { color: var(--accent, #1f4e46); font-weight: 600; }
+.widget-code { width: 100%; box-sizing: border-box; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fafbfc; margin: 6px 0 4px; resize: vertical; }
+.widget-block details { margin-top: 8px; }
+.widget-block summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
