@@ -345,6 +345,7 @@ def jsonld_person():
         "@type": "Person",
         "@id": f"{DOMAIN}/#lawyer",
         "name": LAWYER,
+        "alternateName": ["최염 변호사", f"최염 변호사({OFFICE})", "Choi Yeom", "Yeom Choi", "Yum Choi"],
         "jobTitle": "변호사",
         "url": f"{DOMAIN}/lawyer/",
         "worksFor": {"@id": f"{DOMAIN}/#office"},
@@ -670,7 +671,7 @@ def render(key, page):
     <dl class="office">{office_lines()}</dl>
     <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/checklists/">준비서류</a> · <a href="/contact/">상담 문의</a></p>
     <p class="disclaimer">{e(DISCLAIMER)}</p>
-    <p class="copy">© {e(OFFICE)} · 변호사 {e(LAWYER)} · 광고책임변호사 {e(LAWYER)}</p>
+    <p class="copy">© {e(LAWYER)} 변호사({e(OFFICE)}) · 광고책임변호사 {e(LAWYER)}</p>
   </div>
 </footer>
 </body>
