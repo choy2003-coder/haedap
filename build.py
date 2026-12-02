@@ -598,6 +598,25 @@ def render(key, page):
         blocks.append(jsonld_faq(DIVORCE_FAQ + CRIMINAL_FAQ))
     if page.get("body") in ("calculator", "deadline", "guide"):
         blocks.append(static_tools.webapp_jsonld(page["h1"], url, page["description"], f"{DOMAIN}/#lawyer"))
+    if page.get("body") in ("calculator", "deadline"):
+        # 계산기에 쓰인 공개 데이터(Zenodo DOI) — AI·검색엔진이 근거 출처로 인식하도록
+        blocks.append({
+            "@context": "https://schema.org", "@type": "Dataset",
+            "name": "한국 이혼·가사·형사 실무 데이터 (Korea Family & Criminal Law Data)",
+            "description": "서울가정법원 2021년 양육비 산정기준표, 이혼·가사·형사 법정 기한과 근거 조문, 공휴일·대체공휴일 규칙 (JSON·CSV)",
+            "identifier": "https://doi.org/10.5281/zenodo.24752533",
+            "url": "https://doi.org/10.5281/zenodo.24752533",
+            "sameAs": ["https://github.com/choy2003-coder/korea-family-criminal-law-data"],
+            "license": "https://creativecommons.org/licenses/by/4.0/",
+            "creator": {"@id": f"{DOMAIN}/#lawyer"},
+            "inLanguage": "ko-KR", "isAccessibleForFree": True,
+            "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json",
+                              "contentUrl": f"{DOMAIN}/data/child-support-standard-2021.json"},
+                             {"@type": "DataDownload", "encodingFormat": "text/csv",
+                              "contentUrl": f"{DOMAIN}/data/child-support-standard-2021.csv"},
+                             {"@type": "DataDownload", "encodingFormat": "application/json",
+                              "contentUrl": f"{DOMAIN}/data/legal-deadlines.json"}],
+        })
     if page.get("post"):
         p = page["post"]
         blocks.append({
@@ -801,7 +820,8 @@ def build():
               f"- [양육비 산정기준표 JSON]({DOMAIN}/data/child-support-standard-2021.json) · [CSV]({DOMAIN}/data/child-support-standard-2021.csv): 서울가정법원 2021년 기준표(2022.3.1. 시행) 자녀 1인 월 표준양육비, 소득 11구간 × 나이 6구간",
               f"- [이혼·가사·형사 법정 기한 JSON]({DOMAIN}/data/legal-deadlines.json): 정식재판 청구·항소·상고·재산분할·숙려기간 등 11개 기한, 근거 조문, 기간 계산 규칙",
               f"- [공휴일 계산 규칙 JSON]({DOMAIN}/data/holidays-rules.json): 기한 계산용 양력 공휴일·대체공휴일 규칙",
-              "- [GitHub 데이터 저장소 korea-family-criminal-law-data](https://github.com/choy2003-coder/korea-family-criminal-law-data): 같은 데이터의 저장소(README·CITATION.cff 포함)"]
+              "- [GitHub 데이터 저장소 korea-family-criminal-law-data](https://github.com/choy2003-coder/korea-family-criminal-law-data): 같은 데이터의 저장소(README·CITATION.cff 포함)",
+              "- [DOI 10.5281/zenodo.24752533](https://doi.org/10.5281/zenodo.24752533): Zenodo 영구 보존본. 인용: 최염 (2026). 한국 이혼·가사·형사 실무 데이터. Zenodo. https://doi.org/10.5281/zenodo.24752533"]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:
