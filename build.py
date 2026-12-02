@@ -631,7 +631,12 @@ def render(key, page):
 {og_image}<meta name="author" content="변호사 {e(LAWYER)}">
 <meta name="naver-site-verification" content="{e(CFG.get('naver_verification', ''))}">
 <meta name="msvalidate.01" content="{e(CFG.get('bing_verification', ''))}">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-96.png" sizes="96x96" type="image/png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#1f4e46">
 <link rel="stylesheet" href="/style.css">
 <link rel="alternate" type="application/rss+xml" title="법률 칼럼" href="/rss.xml">
 {ld}
@@ -710,7 +715,7 @@ def build():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(a["parent"], page), encoding="utf-8")
 
-    for name in ["style.css", "favicon.svg"]:
+    for name in ["style.css", "favicon.svg", "favicon.ico", "favicon-48.png", "favicon-96.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "site.webmanifest"]:
         shutil.copy(ROOT / "src" / name, OUT / name)
 
     (OUT / "CNAME").write_text(host + "\n", encoding="utf-8")
