@@ -243,6 +243,20 @@ PAGES["guide"] = {
     "body": "guide",
 }
 
+PAGES["checklists"] = {
+    "path": "/checklists/",
+    "title": f"사건별 준비서류 체크리스트 (협의이혼·이혼소송·경찰조사·고소) | {BRAND}",
+    "description": "협의이혼 신청 서류, 이혼소송 준비 자료, 경찰·검찰 조사 출석 전 준비물, 고소장 제출 서류를 체크하면서 확인하고 인쇄할 수 있습니다.",
+    "h1": "준비서류 체크리스트",
+    "lead": "사건별로 챙겨야 할 서류와 자료를 하나씩 체크하고, 필요하면 인쇄해서 가져가세요.",
+    "body": "checklists",
+    "faq": [
+        ("협의이혼 서류는 어디서 발급받나요?", "가족관계증명서·혼인관계증명서는 주민센터, 정부24, 대법원 전자가족관계등록시스템에서 발급받을 수 있고, 협의이혼의사확인신청서와 양육 협의서 양식은 가정법원이나 대법원 전자민원센터에서 받을 수 있습니다."),
+        ("증명서는 일반과 상세 중 무엇으로 떼야 하나요?", "협의이혼 신청에는 보통 상세 증명서를 주민등록번호 뒷자리까지 공개해서 발급받습니다. 법원마다 요구가 조금 다를 수 있으니 접수 전에 관할 법원 안내를 확인하세요."),
+        ("상담 받을 때도 이 서류를 다 가져가야 하나요?", "모두 준비하지 않아도 상담은 가능합니다. 다만 사건 경위 메모와 핵심 증거를 미리 정리해 오시면 짧은 시간에 더 정확한 안내를 받을 수 있습니다."),
+    ],
+}
+
 PAGES["contact"] = {
     "path": "/contact/",
     "title": f"상담 문의 | {BRAND}",
@@ -339,8 +353,13 @@ def jsonld_person():
             {"@type": "EducationalOccupationalCredential", "name": c,
              "recognizedBy": {"@type": "Organization", "name": "대한변호사협회"}}
             for c in CREDENTIALS[:2]
-        ],
+        ] + [{"@type": "EducationalOccupationalCredential", "name": "변리사 자격",
+              "credentialCategory": "professional license"}],
         "alumniOf": {"@type": "Organization", "name": "사법연수원"},
+        "memberOf": {"@type": "Organization", "name": "서울지방변호사회"},
+        "knowsLanguage": ["ko", "en"],
+        "description": CFG.get("profile", {}).get("intro", ""),
+        "hasOccupation": {"@type": "Occupation", "name": "변호사", "occupationLocation": {"@type": "City", "name": "서울"}},
         "sameAs": CFG.get("person_same_as", []),
     }
 
@@ -368,6 +387,20 @@ def jsonld_breadcrumb(page):
              "item": f"{DOMAIN}{page['path']}"},
         ],
     }
+
+
+def channel_label(u):
+    """외부 프로필 주소를 사람이 읽기 좋은 이름으로."""
+    from urllib.parse import urlparse
+    host = urlparse(u).netloc.lower().removeprefix("www.")
+    names = {"lawtalk.co.kr": "로톡 프로필", "lawandgood.com": "로앤굿 프로필", "linkedin.com": "링크드인",
+             "blog.naver.com": "네이버 블로그", "bk-lawoffice.com": "BK법률사무소 홈페이지"}
+    if host in names:
+        return names[host]
+    try:
+        return host.encode().decode("idna")
+    except Exception:
+        return host
 
 
 def faq_html(faq, heading="자주 묻는 질문"):
@@ -414,6 +447,7 @@ def body_for(key, page):
             '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
             '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>법률 기한 계산기</strong><span>항소·정식재판·재산분할 마감일 계산</span></a>'
             '<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>'
+            '<a class="sub-card tool" href="/checklists/"><strong>준비서류 체크리스트</strong><span>협의이혼·이혼소송·경찰 조사·고소</span></a>'
             + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["category"])} · {e(a["title"])}</span></a>' for a in AREAS)
             + '<a class="sub-card" href="/contact/"><strong>상담 문의</strong><span>문자·전화·카카오톡으로 24시간 신청</span></a>'
             + '</div></section>'
@@ -427,14 +461,25 @@ def body_for(key, page):
             + '<p class="more-faq"><a href="/faq/">질문 전체 보기 →</a></p>'
         )
     if kind == "lawyer":
+        pf = CFG.get("profile", {})
+
+        def ul(items):
+            return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in items) + "</ul>"
         return (
-            '<section class="profile"><h2>약력</h2><ul>'
-            + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
-            + "</ul></section>"
-            '<section class="profile"><h2>주요 업무</h2><ul>'
-            "<li>이혼·가사: 협의이혼, 재판상 이혼, 재산분할, 친권·양육권, 양육비, 위자료, 상간자 소송</li>"
-            "<li>형사: 수사 단계 변호, 구속 대응, 형사재판, 피해자 고소 대리</li>"
+            (f'<p class="answer-box"><strong>{e(LAWYER)} 변호사</strong> {e(pf["intro"])}</p>' if pf.get("intro") else "")
+            + '<section class="profile"><h2>자격·전문분야</h2>' + ul(pf.get("qualifications", CREDENTIALS)) + "</section>"
+            + ('<section class="profile"><h2>경력·활동</h2>' + ul(pf["career"]) + "</section>" if pf.get("career") else "")
+            + '<section class="profile"><h2>주요 업무</h2><ul>'
+            '<li>이혼·가사: <a href="/divorce/seoul-family-court/">협의이혼·재판상 이혼</a>, <a href="/divorce/property-division/">재산분할</a>, '
+            '<a href="/divorce/custody/">친권·양육권</a>, 양육비, 위자료, <a href="/divorce/adultery-lawsuit/">상간소송</a></li>'
+            '<li>형사: <a href="/column/police-summons/">수사 단계 변호</a>, 구속 대응, <a href="/criminal/seoul-central-court/">형사재판</a>, '
+            '<a href="/criminal/sex-crime/">성범죄</a>, <a href="/criminal/fraud/">사기·재산범죄</a>, <a href="/criminal/drunk-driving/">음주운전</a>, 피해자 고소 대리</li>'
             "</ul></section>"
+            + ('<section class="profile"><h2>방송·언론</h2>' + ul(pf["media"]) + "</section>" if pf.get("media") else "")
+            + ('<section class="profile"><h2>상담 언어</h2>' + ul(pf["languages"]) + "</section>" if pf.get("languages") else "")
+            + ('<section class="profile"><h2>다른 공식 채널</h2><ul>'
+               + "".join(f'<li><a href="{e(u)}" rel="me noopener">{e(channel_label(u))}</a></li>' for u in CFG.get("person_same_as", []) if "wikidata" not in u)
+               + "</ul></section>" if CFG.get("person_same_as") else "")
         )
     if kind == "faq":
         return faq_html(DIVORCE_FAQ, "이혼") + faq_html(CRIMINAL_FAQ, "형사")
@@ -450,6 +495,30 @@ def body_for(key, page):
                 + faq_html(page["faq"]))
     if kind == "deadline":
         return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8") + static_tools.deadline_html() + faq_html(page["faq"]))
+    if kind == "checklists":
+        lists = json.loads((ROOT / "src" / "checklists.json").read_text(encoding="utf-8"))
+        toc = '<nav class="sub-grid checklist-toc">' + "".join(
+            f'<a class="sub-card" href="#{c["id"]}"><strong>{e(c["title"])}</strong><span>{e(c["category"])}</span></a>' for c in lists) + "</nav>"
+        body = ""
+        for c in lists:
+            n = 0
+            groups = ""
+            for g in c["groups"]:
+                items = ""
+                for it in g["items"]:
+                    n += 1
+                    items += f'<li><label><input type="checkbox"> <span>{e(it)}</span></label></li>'
+                groups += f'<h3>{e(g["name"])}</h3><ul class="checklist">{items}</ul>'
+            body += (f'<section class="topic-block checklist-block" id="{c["id"]}"><h2>{e(c["title"])} <small>{n}개 항목</small></h2>'
+                     f'<p>{e(c["intro"])}</p>{groups}'
+                     f'<p class="no-print"><button type="button" class="btn-line" onclick="printList(\'{c["id"]}\')">이 목록만 인쇄</button> '
+                     f'<a href="{c["link"]}">관련 안내 보기 →</a></p></section>')
+        script = ("<script>function printList(id){document.body.classList.add('print-one');"
+                  "document.querySelectorAll('.checklist-block').forEach(function(s){s.classList.toggle('print-target',s.id===id);});"
+                  "window.print();setTimeout(function(){document.body.classList.remove('print-one');},500);}</script>")
+        return (toc + '<p class="no-print"><button type="button" class="btn-calc" onclick="window.print()">전체 인쇄하기</button></p>'
+                + body + faq_html(page["faq"])
+                + '<p class="calc-note">일반적인 준비 목록이며, 사건과 법원에 따라 추가 서류를 요구할 수 있습니다. 체크한 내용은 저장되지 않습니다.</p>' + script)
     if kind == "guide":
         return (ROOT / "src" / "guide.html").read_text(encoding="utf-8") + static_tools.guide_html()
     if kind == "contact":
@@ -494,6 +563,8 @@ def body_for(key, page):
     tools = ('<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>' if key == "divorce" else "")
     tools += '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>기한 계산기</strong><span>' + ("재산분할·상간소송·숙려기간 마감일" if key == "divorce" else "정식재판·항소·고소기간 마감일") + '</span></a>'
     tools += '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
+    tools += ('<a class="sub-card tool" href="/checklists/#' + ("consensual-divorce" if key == "divorce" else "police-investigation")
+              + '"><strong>준비서류 체크리스트</strong><span>' + ("협의이혼·이혼소송 서류" if key == "divorce" else "경찰 조사·고소 준비물") + '</span></a>')
     if subs or tools:
         secs = ('<section class="subs"><h2>세부 안내</h2><div class="sub-grid">' + tools
                 + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["title"])}</span></a>' for a in subs)
@@ -589,7 +660,7 @@ def render(key, page):
 <footer class="site-footer">
   <div class="wrap">
     <dl class="office">{office_lines()}</dl>
-    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/contact/">상담 문의</a></p>
+    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/checklists/">준비서류</a> · <a href="/contact/">상담 문의</a></p>
     <p class="disclaimer">{e(DISCLAIMER)}</p>
     <p class="copy">© {e(OFFICE)} · 변호사 {e(LAWYER)} · 광고책임변호사 {e(LAWYER)}</p>
   </div>
@@ -692,7 +763,7 @@ def build():
     lines += ["", "## 세부 분야 안내"]
     for a in AREAS:
         lines.append(f"- [{a['title']}]({DOMAIN}{a['path']}): {a['summary']}")
-    lines += ["", "## 도구", f"- [법률 기한 계산기]({DOMAIN}/tools/deadline-calculator/): 정식재판 청구(7일), 형사 항소·상고(7일), 가사 항소(14일), 민사 항소(2주), 재산분할(2년), 상간자 위자료(3년), 협의이혼 숙려기간 마감일 계산", f"- [내 상황 찾기]({DOMAIN}/guide/): 질문에 답하면 맞는 안내 페이지로 연결", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
+    lines += ["", "## 도구", f"- [법률 기한 계산기]({DOMAIN}/tools/deadline-calculator/): 정식재판 청구(7일), 형사 항소·상고(7일), 가사 항소(14일), 민사 항소(2주), 재산분할(2년), 상간자 위자료(3년), 협의이혼 숙려기간 마감일 계산", f"- [내 상황 찾기]({DOMAIN}/guide/): 질문에 답하면 맞는 안내 페이지로 연결", f"- [준비서류 체크리스트]({DOMAIN}/checklists/): 협의이혼 신청 서류, 이혼소송 준비 자료, 경찰 조사 출석 준비물, 고소장 제출 서류", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:
