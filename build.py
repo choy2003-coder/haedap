@@ -130,7 +130,7 @@ PAGES = {
     },
     "lawyer": {
         "path": "/lawyer/",
-        "title": f"변호사 소개 | {BRAND} | {OFFICE}",
+        "title": f"{LAWYER} 변호사 | 대한변협 등록 이혼·형사법 전문변호사 | {OFFICE}",
         "description": (f"{LAWYER} 변호사 약력. 제55회 사법시험 합격, 사법연수원 제45기 수료, "
                         "대한변호사협회 등록 이혼 전문변호사·형사법 전문변호사."),
         "h1": f"{LAWYER} 변호사",
