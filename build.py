@@ -16,6 +16,7 @@ import yaml
 import images
 import ebook
 import widgets
+import terms as termdict
 import static_tools
 
 ROOT = Path(__file__).parent
@@ -202,6 +203,45 @@ def load_areas():
 
 
 AREAS = load_areas()
+TERMS = termdict.load(ROOT)
+TERM_BY = {t["slug"]: t for t in TERMS}
+
+
+def autolink_terms(body_html, cat=None, limit=8):
+    """본문에서 용어가 처음 나오는 곳 하나씩을 용어 사전 페이지로 연결합니다.
+    제목·표 머리·굵은 글씨·기존 링크 안은 건드리지 않고, 한 페이지에 최대 limit 개."""
+    import re
+    names = sorted(((n, t) for t in TERMS if cat in (None, t["cat"]) for n in [t["term"], *t["aka"]] if len(n) >= 2), key=lambda x: -len(x[0]))
+    parts = re.split(r"(<[^>]+>)", body_html)
+    depth, used, links = 0, set(), []
+    for i, part in enumerate(parts):
+        if part.startswith("<"):
+            m = re.match(r"<(/?)\s*([a-zA-Z0-9]+)", part)
+            if m and m.group(2).lower() in ("a", "h1", "h2", "h3", "h4", "th", "strong", "code"):
+                depth = max(depth + (-1 if m.group(1) else 1), 0)
+            continue
+        if depth:
+            continue
+        for n, t in names:
+            if len(links) >= limit:
+                break
+            if t["slug"] in used or n not in part:
+                continue
+            j = part.find(n)
+            token = f"\x00{len(links)}\x00"
+            links.append(f'<a class="term-link" href="{t["path"]}">{n}</a>')
+            part = part[:j] + token + part[j + len(n):]
+            used.add(t["slug"])
+        parts[i] = part
+    out = "".join(parts)
+    for k, link in enumerate(links):
+        out = out.replace(f"\x00{k}\x00", link)
+    return out
+
+
+for _item in POSTS + AREAS:
+    _cat = _item.get("parent") or {"이혼": "divorce", "형사": "criminal"}.get(_item.get("category"))
+    _item["body_html"] = autolink_terms(_item["body_html"], _cat)
 
 CALC_FAQ = [
     ("양육비 산정기준표는 언제 기준인가요?",
@@ -267,6 +307,15 @@ PAGES["widgets"] = {
     "h1": "계산기 퍼가기",
     "lead": "양육비 계산기와 법률 기한 계산기를 내 블로그·홈페이지에 무료로 붙일 수 있습니다.",
     "body": "widgets",
+}
+
+PAGES["terms"] = {
+    "path": "/terms/",
+    "title": f"이혼·형사 법률 용어 사전 (재산분할·양육비·기소유예·집행유예 뜻 정리) | {BRAND}",
+    "description": "재산분할, 양육비, 숙려기간, 상간소송, 기소유예, 집행유예, 약식명령 등 이혼·가사와 형사 사건에서 자주 쓰는 법률 용어의 뜻과 근거 조문을 쉽게 정리했습니다.",
+    "h1": "법률 용어 사전",
+    "lead": "이혼·가사와 형사 사건에서 자주 듣는 법률 용어를 한 줄 정의와 근거 조문으로 쉽게 풀었습니다.",
+    "body": "terms",
 }
 
 PAGES["contact"] = {
@@ -396,7 +445,9 @@ def jsonld_breadcrumb(page):
         "@type": "BreadcrumbList",
         "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": BRAND, "item": f"{DOMAIN}/"},
-            {"@type": "ListItem", "position": 2, "name": page["h1"].replace("<br>", " "),
+            *[{"@type": "ListItem", "position": 2 + i, "name": n, "item": f"{DOMAIN}{u}"}
+              for i, (n, u) in enumerate(page.get("crumbs", []))],
+            {"@type": "ListItem", "position": 2 + len(page.get("crumbs", [])), "name": page["h1"].replace("<br>", " "),
              "item": f"{DOMAIN}{page['path']}"},
         ],
     }
@@ -509,6 +560,10 @@ def body_for(key, page):
         books = "".join(f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>' for b in EBOOKS.values())
         books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
+    if kind == "terms":
+        return termdict.index_body(TERMS)
+    if kind == "term":
+        return termdict.body(page["term"], TERM_BY)
     if kind == "widgets":
         return widgets.page_body(DOMAIN)
     if kind == "calculator":
@@ -602,6 +657,9 @@ def body_for(key, page):
     if key in EBOOKS:
         b = EBOOKS[key]
         tools += f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>'
+    tools += ('<a class="sub-card tool" href="/terms/#' + key + '"><strong>법률 용어 사전</strong><span>'
+              + ("재산분할·숙려기간·양육비 등 " if key == "divorce" else "기소유예·집행유예·약식명령 등 ")
+              + f'{sum(1 for t in TERMS if t["cat"] == key)}개 용어</span></a>')
     tools += '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
     tools += ('<a class="sub-card tool" href="/checklists/#' + ("consensual-divorce" if key == "divorce" else "police-investigation")
               + '"><strong>준비서류 체크리스트</strong><span>' + ("협의이혼·이혼소송 서류" if key == "divorce" else "경찰 조사·고소 준비물") + '</span></a>')
@@ -615,6 +673,10 @@ def body_for(key, page):
 def render(key, page):
     url = f"{DOMAIN}{page['path']}"
     blocks = [jsonld_business(), jsonld_person()]
+    if page.get("term"):
+        blocks.append(termdict.jsonld_term(page["term"], DOMAIN, f"{DOMAIN}/#lawyer"))
+    if key == "terms":
+        blocks.append(termdict.jsonld_set(TERMS, DOMAIN, f"{DOMAIN}/#lawyer"))
     if page.get("faq"):
         blocks.append(jsonld_faq(page["faq"]))
     if key == "faq":
@@ -728,7 +790,7 @@ def render(key, page):
 <footer class="site-footer">
   <div class="wrap">
     <dl class="office">{office_lines()}</dl>
-    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/checklists/">준비서류</a> · <a href="/widgets/">계산기 퍼가기</a> · <a href="/contact/">상담 문의</a></p>
+    <p class="foot-links"><a href="/faq/">자주 묻는 질문</a> · <a href="/column/">법률 칼럼</a> · <a href="/tools/child-support-calculator/">양육비 계산기</a> · <a href="/tools/deadline-calculator/">기한 계산기</a> · <a href="/guide/">내 상황 찾기</a> · <a href="/checklists/">준비서류</a> · <a href="/terms/">법률 용어 사전</a> · <a href="/widgets/">계산기 퍼가기</a> · <a href="/contact/">상담 문의</a></p>
     <p class="disclaimer">{e(DISCLAIMER)}</p>
     <p class="copy">© {e(LAWYER)} 변호사({e(OFFICE)}) · 광고책임변호사 {e(LAWYER)}</p>
   </div>
@@ -739,6 +801,7 @@ def render(key, page):
 
 
 def build():
+    PAGES.update(termdict.page_dicts(TERMS, BRAND))
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
@@ -835,7 +898,11 @@ def build():
         lines += [f"- {u}" for u in CFG["person_same_as"]]
     lines += ["", "## 페이지"]
     for k, p in PAGES.items():
+        if k.startswith("term:"):
+            continue
         lines.append(f"- [{p['title']}]({DOMAIN}{p['path']}): {p['description']}")
+    lines += ["", f"## 법률 용어 사전 ({len(TERMS)}개)"]
+    lines += [f"- [{t['term']}]({DOMAIN}{t['path']}): {t['short']}" for t in TERMS]
     lines += ["", "## 세부 분야 안내"]
     for a in AREAS:
         lines.append(f"- [{a['title']}]({DOMAIN}{a['path']}): {a['summary']}")

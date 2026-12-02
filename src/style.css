@@ -185,3 +185,19 @@ section { margin-bottom: 48px; }
 .case-box dt { font-weight: 600; color: #555; }
 .case-box dd { margin: 0; }
 .case-box .case-src { margin: 10px 0 0; font-size: 13.5px; }
+
+/* 법률 용어 사전 */
+.term-search { margin: 0 0 22px; display: grid; gap: 6px; }
+.term-search label { font-weight: 600; }
+.term-search input { font-size: 17px; padding: 12px 14px; border: 1px solid #cfd6df; border-radius: 10px; }
+.term-group h2 small { font-size: 14px; color: #888; font-weight: 500; margin-left: 6px; }
+.term-list { list-style: none; padding: 0; margin: 0 0 28px; display: grid; gap: 10px; }
+.term-list a { display: grid; gap: 4px; padding: 14px 16px; border: 1px solid #e3e6ea; border-radius: 12px; text-decoration: none; color: inherit; }
+.term-list a:hover { border-color: #1f4e46; }
+.term-list strong { color: #1f4e46; font-size: 17px; }
+.term-list span { font-size: 14.5px; color: #555; line-height: 1.6; }
+.term-aka { color: #666; font-size: 14.5px; margin: -6px 0 16px; }
+.term-law { background: #f6f7f9; padding: 10px 14px; border-radius: 8px; font-size: 15px; }
+.term-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.term-chip { padding: 6px 12px; border: 1px solid #cfd6df; border-radius: 999px; text-decoration: none; font-size: 14.5px; color: #1f4e46; }
+.term-link { text-decoration: underline dotted; text-underline-offset: 3px; }
