@@ -3,7 +3,10 @@
 build.py 가 사이트를 만들 때 호출합니다. 글이 늘면 다음 빌드에서 책도 자동으로 늘어납니다.
 WeasyPrint(와 시스템 pango)가 없으면 조용히 건너뜁니다.
 """
+import hashlib
 import html
+import json
+import os
 import re
 
 BOOKS = {
@@ -87,6 +90,8 @@ def make(out_dir, posts, areas, *, lawyer, office, credentials, domain, address,
     out = out_dir / "ebook"
     out.mkdir(parents=True, exist_ok=True)
     made = {}
+    manifest = {}
+    edition = os.environ.get("EBOOK_EDITION", "").strip()  # 판 번호: GitHub Releases 워크플로가 넘겨줌
     for key, b in BOOKS.items():
         a_items = [a for a in areas if a["parent"] == b["parent"]]
         p_items = sorted([p for p in posts if p["category"] == b["category"]], key=lambda p: p["date"])
@@ -109,7 +114,7 @@ def make(out_dir, posts, areas, *, lawyer, office, credentials, domain, address,
                  f'<div class="sub">{_esc(b["subtitle"])}</div>'
                  f'<div class="who"><strong>{_esc(lawyer)} 변호사</strong> · {_esc(office)}<br>'
                  + "<br>".join(_esc(c) for c in credentials) + "</div>"
-                 f'<div class="asof">{_esc(today)} 기준 · {n}개 장 · {domain}</div></section>')
+                 f'<div class="asof">' + (f'제{_esc(edition)}판 · ' if edition else '') + f'{_esc(today)} 기준 · {n}개 장 · {domain}</div></section>')
         back = (f'<section class="back"><h2>상담 안내</h2><p><strong>{_esc(office)} {_esc(lawyer)} 변호사</strong><br>'
                 f'{_esc(address)}<br>대표전화 {_esc(phone)}' + (f' · 휴대폰 {_esc(mobile)}' if mobile else "")
                 + f'<br>{domain}/contact/</p>'
@@ -125,5 +130,13 @@ def make(out_dir, posts, areas, *, lawyer, office, credentials, domain, address,
                + "".join(chapters) + back + "</body></html>")
         HTML(string=doc, base_url=domain).write_pdf(out / b["file"])
         made[key] = {"path": f"/ebook/{b['file']}", "title": b["title"], "chapters": n}
+        manifest[key] = {"title": b["title"], "file": b["file"], "chapters": n,
+                         "items": [[it.get("h1") or it["title"], str(it.get("updated") or it.get("date")),
+                                    hashlib.sha256((it.get("body_html") or "").encode()).hexdigest()[:12]]
+                                   for _, items, _k in parts for it in items]}
         print(f"ebook: {b['file']} ({n}개 장)")
+    # 판 비교용: 책에 실린 글 목록과 본문 지문. 날짜 표기만 바뀐 빌드는 새 판으로 치지 않음.
+    body = json.dumps(manifest, ensure_ascii=False, sort_keys=True)
+    manifest_out = {"source_hash": hashlib.sha256(body.encode()).hexdigest()[:16], "books": manifest}
+    (out / "manifest.json").write_text(json.dumps(manifest_out, ensure_ascii=False, indent=1), encoding="utf-8")
     return made

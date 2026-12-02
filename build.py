@@ -497,6 +497,7 @@ def body_for(key, page):
         return faq_html(DIVORCE_FAQ, "이혼") + faq_html(CRIMINAL_FAQ, "형사")
     if kind == "column":
         books = "".join(f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>' for b in EBOOKS.values())
+        books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
     if kind == "calculator":
         return ((ROOT / "src" / "calculator.html").read_text(encoding="utf-8")
@@ -795,6 +796,7 @@ def build():
     if EBOOKS:
         lines += ["", "## 가이드북(PDF)"]
         lines += [f"- [{b['title']}]({DOMAIN}{b['path']}): 칼럼·분야 안내 {b['chapters']}개 장을 모은 PDF" for b in EBOOKS.values()]
+        lines += ["- [가이드북 판별 개정 기록 (GitHub Releases)](https://github.com/choy2003-coder/haedap/releases): 판마다 PDF와 바뀐 장 목록"]
     lines += ["", "## 공개 데이터 (JSON·CSV, CC BY 4.0, 출처: 최염 변호사 haedaplaw.com)",
               f"- [양육비 산정기준표 JSON]({DOMAIN}/data/child-support-standard-2021.json) · [CSV]({DOMAIN}/data/child-support-standard-2021.csv): 서울가정법원 2021년 기준표(2022.3.1. 시행) 자녀 1인 월 표준양육비, 소득 11구간 × 나이 6구간",
               f"- [이혼·가사·형사 법정 기한 JSON]({DOMAIN}/data/legal-deadlines.json): 정식재판 청구·항소·상고·재산분할·숙려기간 등 11개 기한, 근거 조문, 기간 계산 규칙",

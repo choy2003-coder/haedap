@@ -1,0 +1,95 @@
+name: 가이드북 판 발행
+
+# 매월 1일 10:00(한국시간)에 가이드북 PDF를 새로 만들고,
+# 지난 판과 실린 글이 달라졌으면 GitHub Releases 에 "제N판"으로 올립니다.
+on:
+  schedule:
+    - cron: "0 1 1 * *"
+  push:
+    branches: [main]
+    paths: [".github/workflows/ebook-release.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ebook-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: 한글 글꼴·PDF 라이브러리 설치
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk libpango-1.0-0 libpangoft2-1.0-0
+      - run: pip install markdown pyyaml pillow weasyprint
+      - name: 지난 판 확인
+        id: prev
+        run: |
+          LAST=$(gh release list --limit 100 --json tagName,createdAt --jq '[.[] | select(.tagName | startswith("ebook-v"))] | sort_by(.createdAt) | last | .tagName // ""')
+          if [ -n "$LAST" ]; then
+            N=$(( ${LAST#ebook-v} + 1 ))
+            OLD_HASH=$(gh release view "$LAST" --json body --jq .body | grep -o 'source-hash: [0-9a-f]*' | cut -d' ' -f2 || true)
+            gh release download "$LAST" --pattern manifest.json --dir /tmp/prev || true
+          else
+            N=1; OLD_HASH=""
+          fi
+          echo "n=$N" >> "$GITHUB_OUTPUT"
+          echo "old_hash=$OLD_HASH" >> "$GITHUB_OUTPUT"
+      - name: 가이드북 만들기
+        env:
+          EBOOK_EDITION: ${{ steps.prev.outputs.n }}
+        run: python build.py && python check.py
+      - name: 바뀐 장 정리
+        id: diff
+        run: |
+          python3 - <<'PY'
+          import json, os
+          new = json.load(open("docs/ebook/manifest.json"))
+          try:
+              old = json.load(open("/tmp/prev/manifest.json"))
+          except Exception:
+              old = {"books": {}}
+          n = os.environ["N"]
+          lines = []
+          for key, b in new["books"].items():
+              ob = old["books"].get(key, {"items": []})
+              old_items = {i[0]: i for i in ob["items"]}
+              added = [i[0] for i in b["items"] if i[0] not in old_items]
+              changed = [i[0] for i in b["items"] if i[0] in old_items and old_items[i[0]][2] != i[2]]
+              lines.append(f"### {b['title']} — {b['chapters']}개 장")
+              if not ob["items"]:
+                  lines.append("첫 판입니다.")
+              else:
+                  lines += [f"- 새로 실림: {t}" for t in added] + [f"- 내용 보완: {t}" for t in changed]
+                  if not added and not changed:
+                      lines.append("- 변경 없음")
+              lines.append("")
+          body = (f"최염 변호사(BK법률사무소)의 haedaplaw.com 칼럼·분야 안내를 모은 가이드북 제{n}판입니다.\n\n"
+                  + "\n".join(lines)
+                  + "\n최신판은 항상 https://www.haedaplaw.com/column/ 에서 받을 수 있습니다.\n"
+                  "이 책의 내용은 일반적인 법률 정보이며 구체적인 사건에 대한 법률 자문이 아닙니다.\n\n"
+                  f"source-hash: {new['source_hash']}\n")
+          open("/tmp/notes.md", "w").write(body)
+          with open(os.environ["GITHUB_OUTPUT"], "a") as f:
+              f.write(f"hash={new['source_hash']}\n")
+          PY
+        env:
+          N: ${{ steps.prev.outputs.n }}
+      - name: 새 판 발행 (실린 글이 바뀌었을 때만)
+        if: steps.diff.outputs.hash != steps.prev.outputs.old_hash
+        env:
+          N: ${{ steps.prev.outputs.n }}
+        run: |
+          gh release create "ebook-v$N" docs/ebook/divorce-guide.pdf docs/ebook/criminal-guide.pdf docs/ebook/manifest.json \
+            --title "가이드북 제${N}판 ($(TZ=Asia/Seoul date +'%Y년 %-m월'))" --notes-file /tmp/notes.md --latest
+      - name: 변경 없음
+        if: steps.diff.outputs.hash == steps.prev.outputs.old_hash
+        run: echo "지난 판과 실린 글이 같아 새 판을 내지 않습니다."
