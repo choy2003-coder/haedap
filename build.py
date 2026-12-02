@@ -792,7 +792,8 @@ def build():
     lines += ["", "## 공개 데이터 (JSON·CSV, CC BY 4.0, 출처: 최염 변호사 haedaplaw.com)",
               f"- [양육비 산정기준표 JSON]({DOMAIN}/data/child-support-standard-2021.json) · [CSV]({DOMAIN}/data/child-support-standard-2021.csv): 서울가정법원 2021년 기준표(2022.3.1. 시행) 자녀 1인 월 표준양육비, 소득 11구간 × 나이 6구간",
               f"- [이혼·가사·형사 법정 기한 JSON]({DOMAIN}/data/legal-deadlines.json): 정식재판 청구·항소·상고·재산분할·숙려기간 등 11개 기한, 근거 조문, 기간 계산 규칙",
-              f"- [공휴일 계산 규칙 JSON]({DOMAIN}/data/holidays-rules.json): 기한 계산용 양력 공휴일·대체공휴일 규칙"]
+              f"- [공휴일 계산 규칙 JSON]({DOMAIN}/data/holidays-rules.json): 기한 계산용 양력 공휴일·대체공휴일 규칙",
+              "- [GitHub 데이터 저장소 korea-family-criminal-law-data](https://github.com/choy2003-coder/korea-family-criminal-law-data): 같은 데이터의 저장소(README·CITATION.cff 포함)"]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:
