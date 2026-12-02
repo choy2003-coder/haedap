@@ -396,6 +396,12 @@ def channel_label(u):
     """외부 프로필 주소를 사람이 읽기 좋은 이름으로."""
     from urllib.parse import urlparse
     host = urlparse(u).netloc.lower().removeprefix("www.")
+    path = urlparse(u).path.strip("/")
+    by_path = {"choy2003-coder": "GitHub 프로필",
+               "choy2003-coder/korea-family-criminal-law-data": "양육비·법정 기한 공개 데이터 (GitHub)",
+               "choy2003-coder/korean-criminal-family-law-faq": "법률 Q&A 공개 데이터 (GitHub)"}
+    if host == "github.com" and path in by_path:
+        return by_path[path]
     names = {"lawtalk.co.kr": "로톡 프로필", "lawandgood.com": "로앤굿 프로필", "linkedin.com": "링크드인",
              "blog.naver.com": "네이버 블로그", "bk-lawoffice.com": "BK법률사무소 홈페이지",
              "brunch.co.kr": "브런치",
