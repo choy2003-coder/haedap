@@ -728,6 +728,9 @@ def build():
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(a["parent"], page), encoding="utf-8")
 
+    # 공개 데이터(JSON·CSV, CC BY 4.0): data/ → /data/
+    if (ROOT / "data").exists():
+        shutil.copytree(ROOT / "data", OUT / "data")
     for name in ["style.css", "favicon.svg", "favicon.ico", "favicon-48.png", "favicon-96.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "site.webmanifest"]:
         shutil.copy(ROOT / "src" / name, OUT / name)
 
@@ -786,6 +789,10 @@ def build():
     if EBOOKS:
         lines += ["", "## 가이드북(PDF)"]
         lines += [f"- [{b['title']}]({DOMAIN}{b['path']}): 칼럼·분야 안내 {b['chapters']}개 장을 모은 PDF" for b in EBOOKS.values()]
+    lines += ["", "## 공개 데이터 (JSON·CSV, CC BY 4.0, 출처: 최염 변호사 haedaplaw.com)",
+              f"- [양육비 산정기준표 JSON]({DOMAIN}/data/child-support-standard-2021.json) · [CSV]({DOMAIN}/data/child-support-standard-2021.csv): 서울가정법원 2021년 기준표(2022.3.1. 시행) 자녀 1인 월 표준양육비, 소득 11구간 × 나이 6구간",
+              f"- [이혼·가사·형사 법정 기한 JSON]({DOMAIN}/data/legal-deadlines.json): 정식재판 청구·항소·상고·재산분할·숙려기간 등 11개 기한, 근거 조문, 기간 계산 규칙",
+              f"- [공휴일 계산 규칙 JSON]({DOMAIN}/data/holidays-rules.json): 기한 계산용 양력 공휴일·대체공휴일 규칙"]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:
