@@ -177,3 +177,11 @@ section { margin-bottom: 48px; }
 .widget-code { width: 100%; box-sizing: border-box; font: 12.5px/1.5 ui-monospace, Menlo, Consolas, monospace; padding: 10px; border: 1px solid #d5dbe5; border-radius: 8px; background: #fafbfc; margin: 6px 0 4px; resize: vertical; }
 .widget-block details { margin-top: 8px; }
 .widget-block summary { cursor: pointer; font-weight: 600; margin-bottom: 10px; }
+
+/* 판례 해설 */
+.case-box { border: 1px solid #d5dbe5; border-left: 4px solid #b08a3e; border-radius: 10px; padding: 14px 18px; margin: 0 0 20px; background: #fffdf7; }
+.case-box .case-label { margin: 0 0 8px; font-weight: 700; color: #8a6a2a; font-size: 14px; }
+.case-box dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0; font-size: 15px; }
+.case-box dt { font-weight: 600; color: #555; }
+.case-box dd { margin: 0; }
+.case-box .case-src { margin: 10px 0 0; font-size: 13.5px; }

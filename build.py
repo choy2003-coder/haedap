@@ -439,7 +439,7 @@ def post_cards(posts):
     return '<ul class="post-list">' + "".join(
         f'<li><a href="{p["path"]}">'
         + (f'<img class="thumb" src="{p["path"]}{p["images"][0][0]}" alt="{e(p["images"][0][1])}" width="240" height="126" loading="lazy">' if p["images"] else "")
-        + f'<span class="tag">{e(p["category"])}</span>'
+        + f'<span class="tag">{e(p["category"])}{" · 판례 해설" if p.get("case") else ""}</span>'
         f'<strong>{e(p["title"])}</strong><span class="excerpt">{e(p["description"])}</span>'
         f'<time datetime="{p["date"]}">{p["date"]}</time></a></li>'
         for p in posts) + "</ul>"
@@ -578,7 +578,15 @@ def body_for(key, page):
                 body_html = body_html.replace("<h2>정리</h2>", fig(2) + "<h2>정리</h2>", 1)
             else:
                 body_html += fig(2)
+        cs = p.get("case")
+        case_box = ""
+        if cs:
+            rows = [("법원", cs.get("court")), ("선고일", cs.get("date")), ("사건번호", cs.get("number")), ("판결 요지", cs.get("holding"))]
+            src = (f'<p class="case-src">원문: <a href="{e(cs["url"])}" rel="noopener">{e(cs.get("source", "대법원 판례"))}</a></p>' if cs.get("url") else "")
+            case_box = ('<aside class="case-box"><p class="case-label">판례 해설</p><dl>'
+                        + "".join(f"<dt>{k}</dt><dd>{e(str(v))}</dd>" for k, v in rows if v) + "</dl>" + src + "</aside>")
         return (fig(0)
+                + case_box
                 + f'<p class="answer-box"><strong>핵심 요약</strong> {e(p["summary"])}</p>'
                 + f'<article class="post">{body_html}</article>'
                 + fig(1)
@@ -640,6 +648,10 @@ def render(key, page):
             "datePublished": str(p["date"]), "dateModified": str(p.get("updated", p["date"])),
             "author": {"@id": f"{DOMAIN}/#lawyer"}, "publisher": {"@id": f"{DOMAIN}/#office"},
             "mainEntityOfPage": url, "inLanguage": "ko-KR", "articleSection": p["category"],
+            **({"citation": {"@type": "CreativeWork",
+                             "name": f'{p["case"].get("court", "")} {p["case"].get("date", "")} 선고 {p["case"].get("number", "")} 판결'.strip(),
+                             **({"url": p["case"]["url"]} if p["case"].get("url") else {})},
+                "about": {"@type": "Thing", "name": p["case"].get("number", "")}} if p.get("case") else {}),
             "image": [{"@type": "ImageObject", "url": f"{DOMAIN}{p['path']}{f}", "caption": alt, "width": w, "height": h}
                       for f, alt, w, h in p["images"]],
         })
