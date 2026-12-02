@@ -14,6 +14,7 @@ import markdown
 import yaml
 
 import images
+import ebook
 import static_tools
 
 ROOT = Path(__file__).parent
@@ -177,6 +178,7 @@ def load_posts():
 
 
 POSTS = load_posts()
+EBOOKS = {}  # build() 에서 채움: {"divorce": {"path", "title", "chapters"}, ...}
 
 
 def load_areas():
@@ -488,7 +490,8 @@ def body_for(key, page):
     if kind == "faq":
         return faq_html(DIVORCE_FAQ, "이혼") + faq_html(CRIMINAL_FAQ, "형사")
     if kind == "column":
-        return post_cards(POSTS)
+        books = "".join(f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>' for b in EBOOKS.values())
+        return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
     if kind == "calculator":
         return ((ROOT / "src" / "calculator.html").read_text(encoding="utf-8")
                 + '<section class="topic-block"><h2>계산 방법</h2><p>① 부모 두 사람의 월 세전 소득을 더해 기준표의 소득 구간을 찾고, '
@@ -566,6 +569,9 @@ def body_for(key, page):
     subs = [a for a in AREAS if a["parent"] == key]
     tools = ('<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>' if key == "divorce" else "")
     tools += '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>기한 계산기</strong><span>' + ("재산분할·상간소송·숙려기간 마감일" if key == "divorce" else "정식재판·항소·고소기간 마감일") + '</span></a>'
+    if key in EBOOKS:
+        b = EBOOKS[key]
+        tools += f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>'
     tools += '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
     tools += ('<a class="sub-card tool" href="/checklists/#' + ("consensual-divorce" if key == "divorce" else "police-investigation")
               + '"><strong>준비서류 체크리스트</strong><span>' + ("협의이혼·이혼소송 서류" if key == "divorce" else "경찰 조사·고소 준비물") + '</span></a>')
@@ -690,6 +696,9 @@ def build():
     for a in AREAS:
         a["images"] = images.make_post_images(OUT / a["parent"] / a["slug"], a, LAWYER,
                                               "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""))
+    EBOOKS.clear()
+    EBOOKS.update(ebook.make(OUT, POSTS, AREAS, lawyer=LAWYER, office=CFG["office_name"] or BRAND, credentials=CREDENTIALS,
+                             domain=DOMAIN, address=CFG["address"], phone=CFG["phone"], mobile=CFG.get("mobile"), today=str(TODAY)))
     for key in ("calculator", "deadline", "guide"):
         pg = PAGES[key]
         d = OUT / pg["path"].strip("/")
@@ -736,6 +745,7 @@ def build():
         f"<url><loc>{DOMAIN}{p['path']}</loc><lastmod>{p.get('updated', p['date'])}</lastmod>"
         + "".join(f"<image:image><image:loc>{DOMAIN}{p['path']}{f}</image:loc></image:image>" for f, *_ in p["images"])
         + "</url>" for p in POSTS + AREAS)
+    urls += "".join(f"<url><loc>{DOMAIN}{b['path']}</loc><lastmod>{newest}</lastmod></url>" for b in EBOOKS.values())
     (OUT / "sitemap.xml").write_text(
         f'<?xml version="1.0" encoding="UTF-8"?>\n'
         f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">{urls}</urlset>\n', encoding="utf-8")
@@ -773,6 +783,9 @@ def build():
     for a in AREAS:
         lines.append(f"- [{a['title']}]({DOMAIN}{a['path']}): {a['summary']}")
     lines += ["", "## 도구", f"- [법률 기한 계산기]({DOMAIN}/tools/deadline-calculator/): 정식재판 청구(7일), 형사 항소·상고(7일), 가사 항소(14일), 민사 항소(2주), 재산분할(2년), 상간자 위자료(3년), 협의이혼 숙려기간 마감일 계산", f"- [내 상황 찾기]({DOMAIN}/guide/): 질문에 답하면 맞는 안내 페이지로 연결", f"- [준비서류 체크리스트]({DOMAIN}/checklists/): 협의이혼 신청 서류, 이혼소송 준비 자료, 경찰 조사 출석 준비물, 고소장 제출 서류", f"- [양육비 계산기]({DOMAIN}/tools/child-support-calculator/): 서울가정법원 2021년 양육비 산정기준표(2022.3.1. 시행)로 예상 양육비와 분담액 계산"]
+    if EBOOKS:
+        lines += ["", "## 가이드북(PDF)"]
+        lines += [f"- [{b['title']}]({DOMAIN}{b['path']}): 칼럼·분야 안내 {b['chapters']}개 장을 모은 PDF" for b in EBOOKS.values()]
     if POSTS:
         lines += ["", "## 칼럼"]
         for p in POSTS:

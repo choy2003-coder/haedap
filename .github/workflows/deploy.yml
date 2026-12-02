@@ -28,9 +28,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: 한글 글꼴 설치 (칼럼 이미지용)
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
-      - run: pip install markdown pyyaml pillow
+      - name: 한글 글꼴·PDF 라이브러리 설치 (칼럼 이미지·가이드북용)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk libpango-1.0-0 libpangoft2-1.0-0
+      - run: pip install markdown pyyaml pillow weasyprint
       - name: 사이트 생성
         run: python build.py
       - name: 광고 규정 점검 (실패하면 게시 중단)
