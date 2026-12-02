@@ -394,7 +394,8 @@ def channel_label(u):
     from urllib.parse import urlparse
     host = urlparse(u).netloc.lower().removeprefix("www.")
     names = {"lawtalk.co.kr": "로톡 프로필", "lawandgood.com": "로앤굿 프로필", "linkedin.com": "링크드인",
-             "blog.naver.com": "네이버 블로그", "bk-lawoffice.com": "BK법률사무소 홈페이지"}
+             "blog.naver.com": "네이버 블로그", "bk-lawoffice.com": "BK법률사무소 홈페이지",
+             "brunch.co.kr": "브런치"}
     if host in names:
         return names[host]
     try:
