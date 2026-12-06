@@ -43,7 +43,7 @@
     그래서 이런 사건에서는 피해자와의 합의와 처벌불원서가 결과에 큰 영향을 줍니다.
   law: 형법 제260조 제3항, 제283조 제3항, 제312조 제2항 / 형사소송법 제232조 제3항, 제327조
   links: [[경찰 출석요구 받았을 때, /column/police-summons/]]
-  see: [settlement, complaint-only-crime]
+  see: [settlement, complaint-only-crime, defamation]
 
 - term: 피의자·피고인
   slug: suspect-defendant
@@ -65,7 +65,7 @@
     조사에 앞서 사건 경위와 자료를 정리하고, 필요하면 변호인과 함께 출석해 조사에 참여하게 할 수 있습니다.
   law: 형사소송법 제200조, 제221조, 제243조의2
   links: [[경찰 출석요구 받았을 때, /column/police-summons/], [경찰 조사 준비물 체크리스트, /checklists/#police-investigation]]
-  see: [suspect-defendant, right-to-silence, interrogation-record, arrest]
+  see: [suspect-defendant, right-to-silence, interrogation-record, arrest, search-and-seizure]
 
 - term: 진술거부권
   slug: right-to-silence
@@ -101,7 +101,7 @@
     체포한 뒤 48시간 안에 구속영장을 청구하지 않으면 석방해야 합니다. 체포된 사람은 체포적부심사를 청구할 수 있습니다.
   law: 형사소송법 제200조의2, 제200조의3, 제200조의4, 제212조, 제214조의2
   links: [[서울중앙지법 형사재판 안내, /criminal/seoul-central-court/]]
-  see: [detention-warrant-hearing, review-of-detention]
+  see: [detention-warrant-hearing, review-of-detention, search-and-seizure]
 
 - term: 구속 전 피의자심문
   slug: detention-warrant-hearing
@@ -172,7 +172,7 @@
     고소인이나 고발인이 불기소처분에 불복하면 관할 고등검찰청에 항고할 수 있고, 항고가 기각되면 고소인은 법원에 재정신청을 할 수 있습니다.
   law: 형사소송법 제247조, 제258조, 제260조 / 검찰청법 제10조
   links: [[사기 고소 안내, /criminal/fraud/]]
-  see: [deferred-prosecution, police-non-referral, indictment]
+  see: [deferred-prosecution, police-non-referral, indictment, ruling-application]
 
 - term: 기소유예
   slug: deferred-prosecution
@@ -392,3 +392,45 @@
   law: 형법 제156조, 제157조
   links: [[성범죄 사건 안내, /criminal/sex-crime/]]
   see: [criminal-complaint, accusation]
+
+- term: 재정신청
+  slug: ruling-application
+  aka: [재정신청서, 기소강제절차]
+  short: 재정신청은 검사가 사건을 재판에 넘기지 않는 불기소처분을 했을 때 고소인 등이 고등법원에 그 처분이 옳은지 판단해 달라고 요청하는 제도로, 받아들여지면 검사는 공소를 제기해야 합니다.
+  body: |
+    불기소처분에 불복하는 고소인은 원칙적으로 먼저 검사의 처분에 대한 항고를 거쳐야 하고, 항고가 기각된 뒤 그 결정을 통지받은 날부터 10일 안에 재정신청서를 내야 합니다. 고발인은 공무원의 직권남용 등 법이 정한 일부 범죄에 한해 재정신청을 할 수 있습니다.
+
+    항고를 거치지 않아도 되는 예외도 있습니다. 항고 뒤 다시 수사를 했는데 또 불기소 통지를 받은 경우, 항고를 한 날부터 3개월이 지나도 처분이 없는 경우, 공소시효 만료 30일 전까지 공소가 제기되지 않은 경우입니다. 재정신청서에는 범죄 사실과 증거 등 재정신청을 뒷받침하는 이유를 적어야 합니다.
+
+    고등법원은 신청이 이유 없으면 기각하고, 이유 있으면 공소제기를 결정합니다. 기각되는 경우가 많은 만큼 불기소 이유를 꼼꼼히 확인하고 새로운 증거와 법리를 구체적으로 정리하는 것이 중요합니다.
+  law: 형사소송법 제260조
+  links: [[사기 고소 안내, /criminal/fraud/], [고소장 제출 서류 체크리스트, /checklists/]]
+  see: [non-indictment, criminal-complaint, police-non-referral, accusation]
+
+- term: 명예훼손죄
+  slug: defamation
+  aka: [명예훼손, 사실적시 명예훼손, 허위사실 명예훼손]
+  short: 명예훼손죄는 여러 사람이 알 수 있는 상태에서 구체적인 사실을 드러내 다른 사람의 사회적 평가를 떨어뜨리는 범죄로, 사실을 적시한 경우 2년 이하의 징역이나 금고 또는 500만원 이하의 벌금에 처해집니다.
+  body: |
+    말한 내용이 진실이어도 명예훼손이 될 수 있다는 점이 특징입니다. 다만 적시한 사실이 진실이고 오로지 공공의 이익에 관한 것이면 처벌하지 않습니다. 거짓 사실을 드러낸 경우에는 더 무겁게 처벌되고, 신문·방송 같은 출판물이나 인터넷(정보통신망)을 이용해 비방할 목적으로 한 경우에도 가중처벌 규정이 따로 있습니다.
+
+    여러 사람 앞이 아니라 한 사람에게만 말했더라도 그 말이 다른 사람들에게 퍼질 가능성이 있으면 공연성이 인정될 수 있습니다. 구체적인 사실 없이 욕설이나 경멸적인 표현만 한 경우에는 명예훼손이 아니라 모욕죄가 문제됩니다.
+
+    명예훼손죄는 반의사불벌죄여서 피해자가 처벌을 원하지 않는다는 뜻을 밝히면 처벌할 수 없습니다. 그래서 피해자와의 합의가 사건 진행에 큰 영향을 줍니다.
+  law: 형법 제307조, 제310조, 제312조 제2항
+  links: [[경찰 출석요구 받았을 때, /column/police-summons/], [고소장 제출 서류 체크리스트, /checklists/]]
+  see: [non-prosecution-against-will, complaint-only-crime, settlement, criminal-complaint]
+
+- term: 압수수색
+  slug: search-and-seizure
+  aka: [압수수색영장, 임의제출, 압수]
+  short: 압수수색은 수사기관이 범죄 증거를 찾고 확보하기 위해 사람의 몸, 집, 사무실, 휴대전화 등을 뒤지고(수색) 물건을 가져가는(압수) 강제수사로, 원칙적으로 판사가 발부한 영장이 있어야 합니다.
+  body: |
+    영장은 범죄 혐의가 있다고 의심할 만한 이유가 있고 해당 사건과 관련이 있는 범위에서만 발부되고 집행될 수 있습니다. 영장에 적힌 장소와 물건을 벗어난 압수는 위법이 될 수 있으므로, 영장을 제시받으면 압수할 물건과 장소, 유효기간을 확인하는 것이 좋습니다. 휴대전화나 컴퓨터 같은 전자정보는 원칙적으로 혐의와 관련된 부분만 골라 압수해야 합니다.
+
+    예외적으로 영장 없이 압수수색할 수 있는 경우도 있습니다. 피의자를 체포하는 현장, 범행 중이거나 범행 직후의 범죄 장소에서 긴급한 경우 등이 해당하며, 이때는 법이 정한 기간 안에 사후 영장을 받아야 합니다. 소유자가 스스로 내준 물건(임의제출물)이나 버리고 간 물건도 영장 없이 압수할 수 있습니다.
+
+    위법한 절차로 수집된 증거는 재판에서 증거로 쓸 수 없는 것이 원칙입니다. 압수에 이의가 있으면 법원에 준항고 등으로 다툴 수 있습니다.
+  law: 형사소송법 제215조, 제216조, 제217조, 제218조
+  links: [[경찰 출석요구 받았을 때, /column/police-summons/], [서울중앙지법 형사재판 안내, /criminal/seoul-central-court/]]
+  see: [arrest, police-summons, suspect-defendant, right-to-silence]
