@@ -239,3 +239,17 @@ section { margin-bottom: 48px; }
 .sc-static-item summary { cursor: pointer; font-weight: 600; }
 .sc-static-item h4 { margin: 12px 0 4px; font-size: 15px; }
 @media print { header, footer, .sc-nav, .sc-contact-btns, .sc-static, .more, .sc-progress { display: none !important; } }
+.sc-search { margin: 0 0 26px; padding: 18px; background: var(--soft); border-radius: 14px; }
+.sc-search label { display: block; font-weight: 700; margin-bottom: 8px; }
+.sc-search input { width: 100%; font-size: 17px; padding: 14px 16px; border: 2px solid var(--accent); border-radius: 12px; background: #fff; }
+.sc-search-tip { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.sc-sres-list { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+.sc-sres-list a { display: grid; gap: 3px; padding: 12px 14px; background: #fff; border: 1px solid var(--line); border-radius: 10px; text-decoration: none; color: inherit; }
+.sc-sres-list strong { color: var(--accent); }
+.sc-sres-list span:last-child { font-size: 13.5px; color: var(--muted); line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sc-kind { font-size: 12px; font-weight: 700; color: var(--gold); }
+.sc-none { margin: 14px 0 0; color: var(--muted); }
+.sc-ask { margin-top: 14px; padding-top: 12px; border-top: 1px dashed #c8cdd4; }
+.sc-ask p { margin: 0 0 8px; font-size: 14.5px; }
+.sc-ask-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sc-ask-btns a { text-decoration: none; font-size: 14px; }

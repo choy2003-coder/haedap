@@ -563,7 +563,7 @@ def body_for(key, page):
         books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
     if kind == "selfcheck":
-        return selfcheck.hub_body(SELFCHECK)
+        return selfcheck.hub_body(SELFCHECK, selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG)
     if kind == "selfcheck-field":
         return selfcheck.field_body(page["selfcheck"], TERM_BY, CFG)
     if kind == "terms":
