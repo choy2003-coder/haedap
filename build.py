@@ -343,6 +343,15 @@ def e(s):
     return html.escape(s, quote=True)
 
 
+def hero_slot(page):
+    """제목 아래 칸: 자가점검 시작 화면은 검색창, 자가점검 분야 화면은 비움, 나머지는 상담 버튼."""
+    if page.get("body") == "selfcheck":
+        return selfcheck.hub_search(selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG)
+    if page.get("body") == "selfcheck-field":
+        return ""
+    return f'<div class="cta">{contact_items()}</div>'
+
+
 def contact_items():
     items = []
     if CFG["phone"]:
@@ -563,7 +572,7 @@ def body_for(key, page):
         books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
     if kind == "selfcheck":
-        return selfcheck.hub_body(SELFCHECK, selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG)
+        return selfcheck.hub_body(SELFCHECK)
     if kind == "selfcheck-field":
         return selfcheck.field_body(page["selfcheck"], TERM_BY, CFG)
     if kind == "terms":
@@ -785,7 +794,7 @@ def render(key, page):
       <p class="eyebrow">대한변협 등록 이혼 전문변호사 · 형사법 전문변호사</p>
       <h1>{page['h1']}</h1>
       <p class="lead">{e(page['lead'])}</p>
-      <div class="cta">{contact_items()}</div>
+      {hero_slot(page)}
     </div>
   </section>
   <div class="wrap content">

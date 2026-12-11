@@ -80,17 +80,13 @@ def page_dicts(items, brand):
     return pages
 
 
-def hub_body(items, index, cfg):
-    cards = "".join(
-        f'<a class="sc-field" href="{d["path"]}"><span class="sc-cat">{CATS[d["cat"]]}</span>'
-        f'<strong>{_e(d["name"])}</strong><span>{_e(d["summary"])}</span><em>시작하기 →</em></a>' for d in items)
-    soon = "".join(f'<span class="sc-soon-item"><span class="sc-cat">{CATS[c]}</span>{_e(n)}</span>' for c, n in PLANNED)
+def hub_search(index, cfg):
     idx = json.dumps(index, ensure_ascii=False).replace("</", "<\\/")
     tel = cfg.get("mobile") or cfg.get("phone")
     search = (
         '<section class="sc-search"><label for="sc-sq">어떤 일인지 적어 보세요</label>'
         '<div class="sc-search-row"><input id="sc-sq" type="search" autocomplete="off" '
-        'placeholder="예: 술 마시고 측정 거부했어요 / 양육비를 안 줘요"></div>'
+        'placeholder="예: 술 마시고 측정 거부했어요"></div>'
         '<p class="sc-search-tip">입력한 내용은 저장되지 않고, 이 화면에서 바로 찾기만 합니다.</p>'
         '<div id="sc-sres" hidden></div>'
         f'<template id="sc-ask"><div class="sc-ask"><p><strong>찾는 내용이 없거나 직접 물어보고 싶다면</strong></p>'
@@ -98,8 +94,15 @@ def hub_body(items, index, cfg):
         f'<a class="btn-line" href="{_e(cfg["kakao_url"])}" target="_blank" rel="noopener">카카오톡</a>'
         f'<a class="btn-line" href="tel:{_e(tel)}">전화 {_e(tel)}</a></p></div></template>'
         f'<script type="application/json" id="sc-index">{idx}</script><script>{SEARCH_JS}</script></section>')
+    return search
+
+
+def hub_body(items):
+    cards = "".join(
+        f'<a class="sc-field" href="{d["path"]}"><span class="sc-cat">{CATS[d["cat"]]}</span>'
+        f'<strong>{_e(d["name"])}</strong><span>{_e(d["summary"])}</span><em>시작하기 →</em></a>' for d in items)
+    soon = "".join(f'<span class="sc-soon-item"><span class="sc-cat">{CATS[c]}</span>{_e(n)}</span>' for c, n in PLANNED)
     return (
-        search +
         '<section class="sc-how"><ol>'
         '<li><strong>분야 고르기</strong><span>지금 겪고 있는 일과 가장 가까운 분야를 고릅니다.</span></li>'
         '<li><strong>질문 4~5개</strong><span>보기 중에서 고르기만 하면 됩니다. 이름·연락처는 묻지 않습니다.</span></li>'
