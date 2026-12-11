@@ -151,8 +151,8 @@ PAGES = {
     },
 }
 
-NAV = [("divorce", "이혼"), ("criminal", "형사"), ("column", "칼럼"), ("calculator", "양육비 계산기"), ("lawyer", "변호사 소개"), ("contact", "상담 문의")]
-NAV_PATH = {"calculator": "/tools/child-support-calculator/"}
+NAV = [("selfcheck", "자가점검"), ("divorce", "이혼"), ("criminal", "형사"), ("column", "칼럼"), ("calculator", "양육비 계산기"), ("lawyer", "변호사 소개"), ("contact", "상담 문의")]
+NAV_PATH = {"calculator": "/tools/child-support-calculator/", "selfcheck": "/check/"}
 
 
 KST = dt.timezone(dt.timedelta(hours=9))
@@ -349,7 +349,11 @@ def hero_slot(page):
         return selfcheck.hub_hero(selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG, SELFCHECK)
     if page.get("body") == "selfcheck-field":
         return ""
-    return f'<div class="cta">{contact_items()}</div>'
+    extra = ""
+    if page.get("path") == "/":
+        extra = ('<a class="sc-home-link" href="/check/"><span>상담 전에 내 상황부터 정리해 보세요</span>'
+                 '<strong>자가점검 시작 →</strong></a>')
+    return f'<div class="cta">{contact_items()}</div>' + extra
 
 
 def contact_items():
@@ -619,7 +623,9 @@ def body_for(key, page):
                 + body + faq_html(page["faq"])
                 + '<p class="calc-note">일반적인 준비 목록이며, 사건과 법원에 따라 추가 서류를 요구할 수 있습니다. 체크한 내용은 저장되지 않습니다.</p>' + script)
     if kind == "guide":
-        return (ROOT / "src" / "guide.html").read_text(encoding="utf-8") + static_tools.guide_html()
+        return ('<a class="sc-banner" href="/check/"><span class="sc-banner-tag">새로 생겼어요</span>'
+                '<strong>상담 전 자가점검</strong><span>보기만 고르면 관련 법조문·준비 서류·지금 할 일을 한 장으로 정리해 드립니다 →</span></a>'
+                + (ROOT / "src" / "guide.html").read_text(encoding="utf-8") + static_tools.guide_html())
     if kind == "contact":
         mobile = CFG.get("mobile", "").replace("-", "")
         form = (ROOT / "src" / "contact.html").read_text(encoding="utf-8").replace("__MOBILE__", mobile)

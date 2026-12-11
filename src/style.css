@@ -309,3 +309,11 @@ section { margin-bottom: 48px; }
 .sc-why li span { margin-right: 4px; }
 .sc-sec-block { margin-bottom: 28px; }
 .sc-group { margin: 14px 0 8px; }
+/* 홈·내 상황 찾기에서 자가점검 연결 */
+.sc-home-link { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 14px; padding: 14px 16px; border: 1px solid rgba(255,255,255,.45); border-radius: 12px; color: #fff !important; text-decoration: none; background: rgba(255,255,255,.08); }
+.sc-home-link span { font-size: 15px; }
+.sc-home-link strong { color: var(--gold); white-space: nowrap; }
+.sc-banner { display: grid; gap: 4px; padding: 16px 18px; margin: 0 0 22px; border: 2px solid var(--accent); border-radius: 14px; text-decoration: none; color: inherit; background: #f3f7f6; }
+.sc-banner-tag { font-size: 12.5px; font-weight: 700; color: var(--gold); }
+.sc-banner strong { font-size: 19px; color: var(--accent); }
+.sc-banner span:last-child { font-size: 14.5px; color: var(--muted); }
