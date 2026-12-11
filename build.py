@@ -17,6 +17,7 @@ import images
 import ebook
 import widgets
 import terms as termdict
+import selfcheck
 import static_tools
 
 ROOT = Path(__file__).parent
@@ -205,6 +206,7 @@ def load_areas():
 AREAS = load_areas()
 TERMS = termdict.load(ROOT)
 TERM_BY = {t["slug"]: t for t in TERMS}
+SELFCHECK = selfcheck.load(ROOT)
 
 
 def autolink_terms(body_html, cat=None, limit=8):
@@ -560,6 +562,10 @@ def body_for(key, page):
         books = "".join(f'<a class="sub-card tool" href="{b["path"]}" download><strong>{e(b["title"])} (PDF)</strong><span>칼럼·안내 {b["chapters"]}개 장 모음</span></a>' for b in EBOOKS.values())
         books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
+    if kind == "selfcheck":
+        return selfcheck.hub_body(SELFCHECK)
+    if kind == "selfcheck-field":
+        return selfcheck.field_body(page["selfcheck"], TERM_BY, CFG)
     if kind == "terms":
         return termdict.index_body(TERMS)
     if kind == "term":
@@ -802,6 +808,7 @@ def render(key, page):
 
 def build():
     PAGES.update(termdict.page_dicts(TERMS, BRAND))
+    PAGES.update(selfcheck.page_dicts(SELFCHECK, BRAND))
     if OUT.exists():
         shutil.rmtree(OUT)
     OUT.mkdir()
