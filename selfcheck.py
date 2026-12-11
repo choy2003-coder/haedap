@@ -130,9 +130,9 @@ def page_dicts(items, brand):
 
 def _mini_card(d, ex, term_by):
     acc = compose(d, ex["answers"], term_by, specific_first=True)
-    laws = "".join(f"<li>{_e(x)}</li>" for x in acc["laws"][:3])
-    docs = "".join(f"<li>{_e(x.split('(')[0])}</li>" for x in acc["docs"][:3])
-    todo = "".join(f"<li>{_e(x.split('.')[0])}</li>" for x in acc["todo"][:3])
+    laws = "".join(f"<li>{_e(x)}</li>" for x in acc["laws"][:2])
+    docs = "".join(f"<li>{_e(x.split('(')[0])}</li>" for x in acc["docs"][:2])
+    todo = "".join(f"<li>{_e(x.split('.')[0])}</li>" for x in acc["todo"][:2])
     q = "&".join(f"{k}={v}" for k, v in ex["answers"].items() if k == d["questions"][0]["id"])
     return (f'<article class="sc-ex"><p class="sc-ex-tag">{_e(d["name"])}</p><h3>“{_e(ex["title"])}”</h3>'
             f'<h4>관련 법조문</h4><ul class="sc-ex-laws">{laws}</ul>'
@@ -150,9 +150,6 @@ def hub_hero(index, cfg, items):
 
 def hub_body(items, term_by, cfg):
     examples = "".join(_mini_card(d, ex, term_by) for d in items for ex in d.get("examples", []))
-    quick = "".join(
-        f'<a class="sc-chip" href="{d["path"]}?{d["questions"][0]["id"]}={o["v"]}">{_e(o["label"])}</a>'
-        for d in items for o in d["questions"][0]["options"])
     ready = {d["slug"]: d for d in items}
     groups = ""
     for gname, fields in GROUPS:
@@ -160,24 +157,23 @@ def hub_body(items, term_by, cfg):
         for name, slug in fields:
             if slug and slug in ready:
                 d = ready[slug]
-                cells += (f'<a class="sc-field" href="{d["path"]}"><strong>{_e(name)}</strong>'
-                          f'<span>{_e(d["summary"])}</span><em>시작하기 →</em></a>')
+                chips = "".join(
+                    f'<a class="sc-chip" href="{d["path"]}?{d["questions"][0]["id"]}={o["v"]}">{_e(o["label"])}</a>'
+                    for o in d["questions"][0]["options"])
+                cells += (f'<div class="sc-field"><a class="sc-field-head" href="{d["path"]}"><strong>{_e(name)}</strong>'
+                          f'<em>시작하기 →</em></a><div class="sc-chips">{chips}</div></div>')
             else:
                 soon += f'<span class="sc-soon-item">{_e(name)}</span>'
-        groups += (f'<h3 class="sc-group">{gname}</h3>' + (f'<div class="sc-fields">{cells}</div>' if cells else "")
+        groups += (f'<h3 class="sc-group">{gname}</h3>' + cells
                    + (f'<p class="sc-soon-row"><span class="sc-soon-label">준비 중</span>{soon}</p>' if soon else ""))
-    why = "".join(
-        f'<div class="sc-why-item"><span class="sc-why-icon">{i}</span><strong>{t}</strong><p>{b}</p></div>' for i, t, b in [
-            ("⏱", "상담 시간이 짧아집니다", "무슨 일이 언제 있었는지, 어떤 서류를 받았는지 정리돼 있으면 첫 상담에서 핵심부터 이야기할 수 있습니다."),
-            ("📅", "기한을 놓치지 않습니다", "정식재판 청구 7일, 면허 이의신청 60일처럼 짧은 기한은 지나면 되돌리기 어렵습니다. 미리 알면 준비할 시간이 생깁니다."),
-            ("📋", "빠진 자료를 미리 챙깁니다", "통지서, 영수증, 블랙박스처럼 시간이 지나면 구하기 어려운 자료를 지금 확보할 수 있습니다."),
-        ])
+    why = "".join(f'<li><span>{i}</span>{t}</li>' for i, t in
+                  [("⏱", "상담 시간 단축"), ("📅", "짧은 기한 놓치지 않기"), ("📋", "빠진 자료 미리 챙기기")])
     return (
-        f'<section class="sc-sec-block"><h2>이런 정리 카드를 받아요</h2><p class="sc-sub">아래는 예시입니다. 실제 카드는 고른 답에 맞춰 만들어집니다.</p>'
-        f'<div class="sc-exs">{examples}</div></section>'
-        f'<section class="sc-sec-block"><h2>많이 찾는 상황</h2><div class="sc-chips">{quick}</div></section>'
-        f'<section class="sc-sec-block"><h2>상담 전에 정리하면 좋은 이유</h2><div class="sc-why">{why}</div></section>'
-        f'<section class="sc-sec-block" id="sc-fields"><h2>분야 고르기</h2>{groups}</section>'
+        f'<section class="sc-sec-block" id="sc-fields"><h2>분야 고르기</h2>'
+        f'<p class="sc-sub">분야를 누르거나, 가장 가까운 상황을 눌러 바로 시작하세요.</p>{groups}</section>'
+        f'<section class="sc-sec-block"><h2>이런 정리 카드를 받아요</h2>'
+        f'<p class="sc-sub">예시입니다. 옆으로 넘겨 보세요.</p><div class="sc-exs">{examples}</div>'
+        f'<ul class="sc-why">{why}</ul></section>'
         + _contact(cfg, "<strong>정리하기 어렵거나 급한 일이라면</strong> 바로 물어보셔도 됩니다.")
         + '<p class="calc-note">자가점검은 상담 전에 상황을 정리하도록 돕는 안내입니다. 사건의 결과를 판단하거나 예측하지 않으며, '
         '고른 답과 검색어는 저장되거나 전송되지 않습니다.</p>')
