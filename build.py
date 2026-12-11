@@ -346,7 +346,7 @@ def e(s):
 def hero_slot(page):
     """제목 아래 칸: 자가점검 시작 화면은 검색창, 자가점검 분야 화면은 비움, 나머지는 상담 버튼."""
     if page.get("body") == "selfcheck":
-        return selfcheck.hub_search(selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG)
+        return selfcheck.hub_hero(selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG, SELFCHECK)
     if page.get("body") == "selfcheck-field":
         return ""
     return f'<div class="cta">{contact_items()}</div>'
@@ -572,7 +572,7 @@ def body_for(key, page):
         books += ('<a class="sub-card tool" href="https://github.com/choy2003-coder/haedap/releases" rel="noopener"><strong>지난 판 보기</strong><span>가이드북 판별 개정 기록 (GitHub)</span></a>' if books else "")
         return post_cards(POSTS) + (f'<section class="subs"><h2>가이드북 내려받기</h2><div class="sub-grid">{books}</div></section>' if books else "")
     if kind == "selfcheck":
-        return selfcheck.hub_body(SELFCHECK)
+        return selfcheck.hub_body(SELFCHECK, TERM_BY, CFG) + faq_html(page["faq"])
     if kind == "selfcheck-field":
         return selfcheck.field_body(page["selfcheck"], TERM_BY, CFG)
     if kind == "terms":
