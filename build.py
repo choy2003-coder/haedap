@@ -343,6 +343,21 @@ def e(s):
     return html.escape(s, quote=True)
 
 
+def home_quick_contact():
+    """홈 자가점검 버튼 밑 '바로 상담하기' 아이콘 줄."""
+    phone = CFG.get("mobile") or CFG["phone"]
+    ic_tel = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1z"/></svg>'
+    ic_talk = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.8 5.3 4.6 6.7l-1 3.6 4.1-2.7c.8.1 1.5.2 2.3.2 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg>'
+    ic_mail = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm0 2v.4l8 5 8-5V7H4zm16 2.8-8 5-8-5V17h16V9.8z"/></svg>'
+    items = [
+        (f'tel:{phone.replace("-", "")}', ic_tel, "전화", "qc-tel", ""),
+        (CFG["kakao_url"], ic_talk, "카카오톡", "qc-kakao", ' target="_blank" rel="noopener"'),
+        ("/contact/", ic_mail, "상담 문의", "qc-form", ""),
+    ]
+    links = "".join(f'<a class="qc {c}" href="{e(u)}"{x}>{ic}<span>{t}</span></a>' for u, ic, t, c, x in items)
+    return f'<div class="quick-contact"><span class="qc-label">바로 상담하기</span><div class="qc-row">{links}</div></div>'
+
+
 def hero_slot(page):
     """제목 아래 칸: 자가점검 시작 화면은 검색창, 자가점검 분야 화면은 비움, 나머지는 상담 버튼."""
     if page.get("body") == "selfcheck":
@@ -353,7 +368,7 @@ def hero_slot(page):
         # 홈: 위에는 자가점검, 상담 버튼은 아래 '상담 연결' 칸으로
         return ('<a class="sc-home-start" href="/check/"><strong>상담 전 자가점검 시작하기</strong>'
                 '<span>보기만 고르면 관련 법조문·준비 서류·지금 할 일을 정리해 드립니다</span></a>'
-                '<p class="sc-home-sub"><a href="#contact-now">바로 상담하기 ↓</a></p>')
+                + home_quick_contact())
     return f'<div class="cta">{contact_items()}</div>'
 
 
