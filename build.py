@@ -349,11 +349,12 @@ def hero_slot(page):
         return selfcheck.hub_hero(selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG, SELFCHECK)
     if page.get("body") == "selfcheck-field":
         return ""
-    extra = ""
     if page.get("path") == "/":
-        extra = ('<a class="sc-home-link" href="/check/"><span>상담 전에 내 상황부터 정리해 보세요</span>'
-                 '<strong>자가점검 시작 →</strong></a>')
-    return f'<div class="cta">{contact_items()}</div>' + extra
+        # 홈: 위에는 자가점검, 상담 버튼은 아래 '상담 연결' 칸으로
+        return ('<a class="sc-home-start" href="/check/"><strong>상담 전 자가점검 시작하기</strong>'
+                '<span>보기만 고르면 관련 법조문·준비 서류·지금 할 일을 정리해 드립니다</span></a>'
+                '<p class="sc-home-sub"><a href="#contact-now">바로 상담하기 ↓</a></p>')
+    return f'<div class="cta">{contact_items()}</div>'
 
 
 def contact_items():
@@ -532,6 +533,7 @@ def body_for(key, page):
         return (
             f'<section class="cards">{card_html}</section>'
             '<section class="subs"><h2>자주 찾는 안내</h2><div class="sub-grid">'
+            '<a class="sub-card tool" href="/check/"><strong>상담 전 자가점검</strong><span>보기만 골라 쟁점·서류·할 일 정리</span></a>'
             '<a class="sub-card tool" href="/guide/"><strong>내 상황 찾기</strong><span>질문 몇 개로 필요한 안내 찾기</span></a>'
             '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>법률 기한 계산기</strong><span>항소·정식재판·재산분할 마감일 계산</span></a>'
             '<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>'
@@ -543,6 +545,7 @@ def body_for(key, page):
             + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
             + '</ul><a class="more" href="/lawyer/">변호사 소개 →</a></section>'
             f'<section class="steps"><h2>상담은 이렇게 진행됩니다</h2><ol>{step_html}</ol></section>'
+            + f'<section class="contact-now" id="contact-now"><h2>지금 상담하기</h2><p>24시간 전화·문자·카카오톡으로 상담을 신청하실 수 있습니다.</p><div class="cta">{contact_items()}</div></section>'
             + f'<section class="latest"><h2>최근 칼럼</h2>{post_cards(POSTS[:4])}'
             + '<a class="more" href="/column/">칼럼 전체 보기 →</a></section>'
             + faq_html(mixed)

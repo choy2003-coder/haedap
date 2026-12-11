@@ -317,3 +317,12 @@ section { margin-bottom: 48px; }
 .sc-banner-tag { font-size: 12.5px; font-weight: 700; color: var(--gold); }
 .sc-banner strong { font-size: 19px; color: var(--accent); }
 .sc-banner span:last-child { font-size: 14.5px; color: var(--muted); }
+.sc-home-start { display: grid; gap: 4px; margin-top: 22px; padding: 18px 20px; background: #fff; border-radius: 14px; text-decoration: none; box-shadow: 0 6px 24px rgba(0,0,0,.18); max-width: 640px; }
+.sc-home-start strong { color: var(--accent); font-size: 20px; }
+.sc-home-start strong::after { content: " →"; }
+.sc-home-start span { color: var(--muted); font-size: 14.5px; }
+.sc-home-sub { margin: 12px 0 0; }
+.sc-home-sub a { color: #d9e6e2; font-size: 14.5px; }
+.contact-now { margin: 32px 0; padding: 22px 20px; background: var(--accent); color: #fff; border-radius: 16px; }
+.contact-now h2 { color: #fff; margin-top: 0; }
+.contact-now p { color: #d9e6e2; }
