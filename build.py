@@ -86,7 +86,7 @@ CRIMINAL_FAQ = [
 PAGES = {
     "index": {
         "path": "/",
-        "title": f"최염 변호사 | 이혼 전문변호사·형사법 전문변호사",
+        "title": f"이혼·형사 법률 용어·계산기·체크리스트 | {BRAND}",
         "description": (f"대한변협 등록 이혼 전문변호사·형사법 전문변호사 {LAWYER}. "
                         "협의이혼, 재판상 이혼, 재산분할, 양육권부터 경찰 조사, 구속, 형사재판까지 상담합니다."),
         "h1": "이혼과 형사 사건,<br>처음부터 끝까지 함께합니다",
@@ -96,22 +96,27 @@ PAGES = {
     },
     "divorce": {
         "path": "/divorce/",
-        "title": f"이혼 전문변호사 {LAWYER} | 협의이혼·재산분할·양육권",
+        "title": f"이혼 정보 정리 | 협의이혼 절차·재산분할 기한·양육비 계산 | {BRAND}",
         "description": ("협의이혼 절차, 재판상 이혼 사유, 재산분할 청구기간, 양육비 산정, 상간자 위자료까지. "
                         f"대한변협 등록 이혼 전문변호사 {LAWYER}가 정리했습니다."),
         "h1": "이혼",
         "lead": "이혼은 감정과 재산, 자녀의 미래가 함께 걸린 문제입니다. 지금 단계에서 무엇을 준비해야 하는지부터 정리해 드립니다.",
         "sections": [
             ("협의이혼", "부부가 이혼과 자녀 문제에 합의했다면 가정법원의 의사확인을 거쳐 이혼할 수 있습니다. "
-                       "재산분할과 양육 조건을 서면으로 정리해 두어야 이혼 뒤 분쟁을 막을 수 있습니다."),
+                       "재산분할과 양육 조건을 서면으로 정리해 두어야 이혼 뒤 분쟁을 막을 수 있습니다.",
+                       ("협의이혼과 재판이혼 비교 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/column/mutual-vs-judicial.php")),
             ("재판상 이혼", "상대방이 이혼을 거부하거나 조건이 맞지 않으면 소송으로 진행합니다. "
-                         "법이 정한 이혼 사유를 증거로 입증하는 것이 핵심입니다."),
+                         "법이 정한 이혼 사유를 증거로 입증하는 것이 핵심입니다.",
+                         ("재판이혼 절차와 기간 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/guide/process.php")),
             ("재산분할", "부동산, 예금, 주식, 퇴직금, 사업체 등 혼인 중 형성한 재산을 기여도에 따라 나눕니다. "
-                       "상대방의 재산을 파악하기 어렵다면 법원의 재산명시·조회 절차를 활용합니다."),
+                       "상대방의 재산을 파악하기 어렵다면 법원의 재산명시·조회 절차를 활용합니다.",
+                       ("재산분할 대상과 기여도 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/guide/property.php")),
             ("양육권·양육비·면접교섭", "법원은 자녀의 복리를 기준으로 친권자와 양육자를 정합니다. "
-                                 "양육비와 면접교섭 방법도 구체적으로 정해 두는 것이 좋습니다."),
+                                 "양육비와 면접교섭 방법도 구체적으로 정해 두는 것이 좋습니다.",
+                                 ("친권·양육권·양육비 기준 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/guide/custody.php")),
             ("위자료·상간자 소송", "배우자의 부정행위나 부당한 대우로 받은 정신적 손해를 청구합니다. "
-                              "외도 상대방을 상대로 한 소송도 함께 검토합니다."),
+                              "외도 상대방을 상대로 한 소송도 함께 검토합니다.",
+                              ("이혼 위자료 청구 기준 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/guide/alimony.php")),
         ],
         "faq": DIVORCE_FAQ,
     },
@@ -254,6 +259,16 @@ CALC_FAQ = [
      "기준표는 법원이 참고하는 기준일 뿐 법적 구속력이 있는 금액은 아닙니다. 법원은 자녀 수, 거주 지역, 학비·의료비, 부모의 재산 등을 고려해 가산하거나 감산합니다."),
 ]
 CATEGORY_PATH = {"이혼": "/divorce/", "형사": "/criminal/"}
+JAEPAN = "https://xn--hu5b1dm87a38c.com"
+
+
+def trial_links(items, heading="소송으로 다툴 때"):
+    """머리말 trial: [[제목, 주소], ...] → 소송 단계 안내(재판이혼.com)로 가는 짧은 연결 목록."""
+    if not items:
+        return ""
+    lis = "".join(f'<li><a href="{html.escape(u, quote=True)}">{html.escape(n)}</a></li>' for n, u in items)
+    return f'<section class="topic-block trial-links"><h2>{html.escape(heading)}</h2><ul>{lis}</ul></section>'
+
 
 PAGES["calculator"] = {
     "path": "/tools/child-support-calculator/",
@@ -611,11 +626,16 @@ def body_for(key, page):
                 '<p>양육비를 받지 못하고 있다면 <a href="/column/child-support-unpaid/">양육비를 안 줄 때 받아내는 방법</a>을, '
                 '양육권이 걱정된다면 <a href="/divorce/custody/">양육권·친권 판단 기준</a>을 함께 보세요.</p></section>'
                 + static_tools.child_support_html()
+                + trial_links([("친권·양육권·양육비 기준 (재판이혼.com)", f"{JAEPAN}/guide/custody.php")], "소송에서 양육비를 정하게 된다면")
                 + faq_html(page["faq"]))
     if kind == "deadline":
         return ((ROOT / "src" / "deadline.html").read_text(encoding="utf-8")
                 + '<p class="embed-cta"><a href="/widgets/#deadline">이 계산기를 내 블로그·홈페이지에 넣기 →</a></p>'
-                + static_tools.deadline_html() + faq_html(page["faq"]))
+                + static_tools.deadline_html()
+                + trial_links([("이혼소장을 받았을 때 대응 (재판이혼.com)", f"{JAEPAN}/guide/defense.php"),
+                               ("상간자 위자료 소송 (재판이혼.com)", f"{JAEPAN}/column/affair-alimony.php"),
+                               ("재산분할 대상과 청구 기간 (재판이혼.com)", f"{JAEPAN}/guide/property.php")], "이혼 관련 기한이 걸린 소송이라면")
+                + faq_html(page["faq"]))
     if kind == "checklists":
         lists = json.loads((ROOT / "src" / "checklists.json").read_text(encoding="utf-8"))
         toc = '<nav class="sub-grid checklist-toc">' + "".join(
@@ -638,7 +658,9 @@ def body_for(key, page):
                   "document.querySelectorAll('.checklist-block').forEach(function(s){s.classList.toggle('print-target',s.id===id);});"
                   "window.print();setTimeout(function(){document.body.classList.remove('print-one');},500);}</script>")
         return (toc + '<p class="no-print"><button type="button" class="btn-calc" onclick="window.print()">전체 인쇄하기</button></p>'
-                + body + faq_html(page["faq"])
+                + body
+                + trial_links([("재판이혼 절차와 기간 (재판이혼.com)", f"{JAEPAN}/guide/process.php")], "이혼소송으로 진행한다면")
+                + faq_html(page["faq"])
                 + '<p class="calc-note">일반적인 준비 목록이며, 사건과 법원에 따라 추가 서류를 요구할 수 있습니다. 체크한 내용은 저장되지 않습니다.</p>' + script)
     if kind == "guide":
         return ('<a class="sc-banner" href="/check/"><span class="sc-banner-tag">새로 생겼어요</span>'
@@ -686,10 +708,13 @@ def body_for(key, page):
                 + fig(1)
                 + ''
                 + (faq_html([(f["q"], f["a"]) for f in p["faq"]]) if p["faq"] else "")
+                + trial_links(p.get("trial"))
                 + f'<p class="more"><a href="{cat}">{e(p["category"])} 분야 안내 →</a> · <a href="/column/">칼럼 목록 →</a></p>'
                 + rel)
-    secs = "".join(f"<section class='topic'><h2>{e(h)}</h2><p>{e(p)}</p></section>"
-                   for h, p in page["sections"])
+    secs = "".join(f"<section class='topic'><h2>{e(sec[0])}</h2><p>{e(sec[1])}</p>"
+                   + (f'<p class="more"><a href="{e(sec[2][1])}">{e(sec[2][0])} →</a></p>' if len(sec) > 2 else "")
+                   + "</section>"
+                   for sec in page["sections"])
     subs = [a for a in AREAS if a["parent"] == key]
     tools = ('<a class="sub-card tool" href="/tools/child-support-calculator/"><strong>양육비 계산기</strong><span>소득과 자녀 나이로 예상 양육비 계산</span></a>' if key == "divorce" else "")
     tools += '<a class="sub-card tool" href="/tools/deadline-calculator/"><strong>기한 계산기</strong><span>' + ("재산분할·상간소송·숙려기간 마감일" if key == "divorce" else "정식재판·항소·고소기간 마감일") + '</span></a>'
@@ -879,7 +904,7 @@ def build():
         target.write_text(render("column", page), encoding="utf-8")
 
     for a in AREAS:
-        page = {"path": a["path"], "title": f'{a["title"]} | {a["category"]} 전문변호사 {LAWYER}', "description": a["description"],
+        page = {"path": a["path"], "title": (f'{a["title"]} | 이혼 정보 | {BRAND}' if a["parent"] == "divorce" else f'{a["title"]} | {a["category"]} 전문변호사 {LAWYER}'), "description": a["description"],
                 "h1": e(a["h1"]), "lead": a["title"], "body": "post", "post": a, "updated": a.get("updated", UPDATED)}
         target = OUT / a["parent"] / a["slug"] / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)

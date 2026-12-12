@@ -40,6 +40,8 @@ def load(root):
         for k in ("term", "slug", "short", "body", "law"):
             if not t.get(k):
                 raise SystemExit(f"{t.get('term', t.get('slug'))}: '{k}' 없음")
+        if t.get("trial") and (not t.get("trial_url") or t["trial"].count("[[") != 1 or t["trial"].count("]]") != 1):
+            raise SystemExit(f"{t['term']}: trial 문장은 [[연결 문구]] 하나와 trial_url 이 있어야 합니다")
     return sorted(terms, key=lambda t: t["term"])
 
 
@@ -68,6 +70,16 @@ def page_dicts(terms, brand):
     return pages
 
 
+def _trial(t):
+    """용어 본문 끝 한 줄: 소송에서 이 용어를 어떻게 다루는지 재판이혼.com(또는 사이트 안 글)으로 연결."""
+    if not t.get("trial"):
+        return ""
+    pre, rest = t["trial"].split("[[", 1)
+    label, post = rest.split("]]", 1)
+    return (f'<section class="topic-block term-trial"><h2>소송에서는</h2>'
+            f'<p>{_e(pre)}<a href="{_e(t["trial_url"])}">{_e(label)}</a>{_e(post)}</p></section>')
+
+
 def body(t, by_slug):
     paras = "".join(f"<p>{_e(p.strip())}</p>" for p in t["body"].strip().split("\n\n") if p.strip())
     links = "".join(f'<li><a href="{_e(u)}">{_e(n)}</a></li>' for n, u in t["links"])
@@ -77,6 +89,7 @@ def body(t, by_slug):
             + aka
             + f'<article class="post term-body"><h2>자세히 알아보기</h2>{paras}'
             + f'<h2>근거 법령</h2><p class="term-law">{_e(t["law"])}</p></article>'
+            + _trial(t)
             + (f'<section class="topic-block"><h2>관련 안내와 도구</h2><ul>{links}</ul></section>' if links else "")
             + (f'<section class="topic-block"><h2>함께 알아두면 좋은 용어</h2><div class="term-chips">{see}</div></section>' if see else "")
             + '<p class="more"><a href="/terms/">법률 용어 사전 전체 보기 →</a> · <a href="/contact/">상담 문의 →</a></p>')
