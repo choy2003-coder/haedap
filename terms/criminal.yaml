@@ -9,7 +9,7 @@
     친고죄는 범인을 알게 된 날부터 6개월 안에 고소해야 하고, 고소는 1심 판결 선고 전까지 취소할 수 있지만 한 번 취소하면 같은 사건으로 다시 고소할 수 없습니다.
   law: 형사소송법 제223조, 제230조, 제232조, 제237조
   links: [[사기 고소 안내, /criminal/fraud/], [고소장 제출 서류 체크리스트, /checklists/], [고소기간 계산, "/tools/deadline-calculator/?type=complaint"]]
-  see: [accusation, complaint-only-crime, non-prosecution-against-will]
+  see: [accusation, complaint-only-crime, non-prosecution-against-will, trespass]
 
 - term: 고발
   slug: accusation
@@ -31,7 +31,7 @@
     성범죄는 2013년 법 개정으로 친고죄 규정이 폐지되어 고소 없이도 처벌할 수 있습니다.
   law: 형법 제312조 제1항 / 형사소송법 제230조, 제232조
   links: [[성범죄 사건 안내, /criminal/sex-crime/]]
-  see: [criminal-complaint, non-prosecution-against-will]
+  see: [criminal-complaint, non-prosecution-against-will, insult]
 
 - term: 반의사불벌죄
   slug: non-prosecution-against-will
@@ -419,7 +419,7 @@
     명예훼손죄는 반의사불벌죄여서 피해자가 처벌을 원하지 않는다는 뜻을 밝히면 처벌할 수 없습니다. 그래서 피해자와의 합의가 사건 진행에 큰 영향을 줍니다.
   law: 형법 제307조, 제310조, 제312조 제2항
   links: [[경찰 출석요구 받았을 때, /column/police-summons/], [고소장 제출 서류 체크리스트, /checklists/]]
-  see: [non-prosecution-against-will, complaint-only-crime, settlement, criminal-complaint]
+  see: [non-prosecution-against-will, complaint-only-crime, settlement, criminal-complaint, insult]
 
 - term: 압수수색
   slug: search-and-seizure
@@ -434,3 +434,31 @@
   law: 형사소송법 제215조, 제216조, 제217조, 제218조
   links: [[경찰 출석요구 받았을 때, /column/police-summons/], [서울중앙지법 형사재판 안내, /criminal/seoul-central-court/]]
   see: [arrest, police-summons, suspect-defendant, right-to-silence]
+
+- term: 모욕죄
+  slug: insult
+  aka: [모욕]
+  short: 모욕죄는 여러 사람이 알 수 있는 상태에서 구체적인 사실을 드러내지 않고 욕설이나 경멸적인 표현으로 다른 사람의 사회적 평가를 떨어뜨리는 범죄로, 1년 이하의 징역이나 금고 또는 200만원 이하의 벌금에 처해집니다.
+  body: |
+    명예훼손죄는 구체적인 사실을 드러내야 성립하지만, 모욕죄는 사실 적시 없이 상대방을 깎아내리는 추상적인 판단이나 감정 표현만으로도 성립할 수 있습니다. 인터넷 댓글, 단체 대화방, 게임 채팅처럼 여러 사람이 볼 수 있는 곳에서 한 표현도 공연성이 인정되면 문제가 됩니다. 다만 무례하거나 불쾌한 표현이라고 모두 모욕이 되는 것은 아니고, 표현의 맥락과 경위를 함께 봅니다.
+
+    모욕죄는 친고죄여서 피해자가 고소해야 처벌할 수 있고, 고소는 범인을 알게 된 날부터 6개월 안에 해야 합니다. 고소가 취소되면 처벌할 수 없으므로 피해자와의 합의가 사건 진행에 큰 영향을 줍니다.
+
+    고소하려는 피해자는 게시물 캡처, 주소(URL), 작성 일시, 상대방을 특정할 수 있는 자료를 미리 보관해 두는 것이 좋습니다.
+  law: 형법 제311조, 제312조 제1항 / 형사소송법 제230조
+  links: [[고소장 제출 서류 체크리스트, /checklists/], [경찰 출석요구 받았을 때, /column/police-summons/], [고소기간 계산, "/tools/deadline-calculator/?type=complaint"]]
+  see: [defamation, complaint-only-crime, criminal-complaint, settlement]
+
+- term: 주거침입죄
+  slug: trespass
+  aka: [주거침입, 퇴거불응, 퇴거불응죄]
+  short: 주거침입죄는 사람이 사는 집, 관리하는 건물이나 선박, 점유하는 방 등에 거주자의 의사에 반해 들어가는 범죄로, 3년 이하의 징역 또는 500만원 이하의 벌금에 처해집니다.
+  body: |
+    집 안까지 들어가지 않더라도 담장 안 마당, 공동주택의 공용 계단이나 복도처럼 거주자가 관리하는 공간에 들어가는 것도 문제될 수 있습니다. 처음에는 정당하게 들어갔더라도 나가 달라는 요구를 받고도 응하지 않으면 퇴거불응죄가 되어 주거침입죄와 같은 형으로 처벌됩니다.
+
+    대법원은 2021년 전원합의체 판결에서, 주거침입죄는 사실상 주거의 평온을 보호하는 범죄이므로 공동거주자 중 한 사람의 승낙을 받아 통상적인 출입 방법으로 들어갔다면 그 자리에 없는 다른 거주자의 뜻에 반하더라도 주거침입죄가 되지 않는다고 보았습니다. 그래서 배우자의 부정행위 상대방이 배우자의 허락을 받고 집에 들어온 경우 주거침입으로 처벌하기 어렵고, 이 문제는 상간자 위자료 같은 민사 책임으로 다투게 됩니다.
+
+    주거침입죄는 반의사불벌죄가 아니어서 피해자와 합의해도 처벌될 수 있지만, 합의 여부는 처분과 양형에 영향을 줄 수 있습니다.
+  law: 형법 제319조 / 대법원 2021. 9. 9. 선고 2020도12630 전원합의체 판결
+  links: [[경찰 출석요구 받았을 때, /column/police-summons/], [상간소송 안내, /divorce/adultery-lawsuit/]]
+  see: [criminal-complaint, settlement, search-and-seizure]

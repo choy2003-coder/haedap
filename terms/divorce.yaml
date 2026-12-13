@@ -29,7 +29,7 @@
   links: [[서울가정법원 이혼 절차, /divorce/seoul-family-court/], [이혼소송 준비 자료 체크리스트, /checklists/]]
   trial: "소장 접수부터 조정, 가사조사, 판결 확정과 이혼신고까지의 순서와 기간은 [[재판이혼.com의 재판이혼 절차 안내]]에 정리했습니다."
   trial_url: "https://xn--hu5b1dm87a38c.com/guide/process.php"
-  see: [divorce-grounds, mediation, at-fault-spouse, property-division]
+  see: [divorce-grounds, mediation, at-fault-spouse, property-division, answer-to-complaint, counterclaim]
 
 - term: 재판상 이혼 사유
   slug: divorce-grounds
@@ -180,7 +180,7 @@
   links: [[양육권·친권 판단 기준, /divorce/custody/]]
   trial: "친권과 양육권을 따로 정할 수 있는지, 법원이 무엇을 보고 정하는지는 [[재판이혼.com의 친권·양육권 안내]]에 정리했습니다."
   trial_url: "https://xn--hu5b1dm87a38c.com/guide/custody.php"
-  see: [custody, change-of-custodian, visitation]
+  see: [custody, change-of-custodian, visitation, loss-of-parental-authority]
 
 - term: 양육권
   slug: custody
@@ -194,7 +194,7 @@
   links: [[양육권·친권 판단 기준, /divorce/custody/], [양육비 계산기, /tools/child-support-calculator/]]
   trial: "법원이 양육자를 정할 때 보는 요소와 자녀 면담 같은 조사 과정은 [[재판이혼.com의 친권·양육권 안내]]에서 다룹니다."
   trial_url: "https://xn--hu5b1dm87a38c.com/guide/custody.php"
-  see: [parental-authority, child-support, visitation, change-of-custodian]
+  see: [parental-authority, child-support, visitation, change-of-custodian, loss-of-parental-authority]
 
 - term: 양육자 변경
   slug: change-of-custodian
@@ -428,3 +428,51 @@
   trial: "약정이 없을 때 법원이 재산을 나누는 기준은 [[재판이혼.com의 재산분할 안내]]에 정리했습니다."
   trial_url: "https://xn--hu5b1dm87a38c.com/guide/property.php"
   see: [separate-property, property-division, household-agency]
+
+- term: 이혼소송 답변서
+  slug: answer-to-complaint
+  aka: [이혼소장 답변서, 답변서]
+  short: 이혼소송 답변서는 이혼 소장을 받은 피고가 원고의 주장과 청구에 대해 인정하는 부분과 다투는 부분, 자기 쪽 사정을 적어 법원에 내는 첫 서면으로, 소장 부본을 송달받은 날부터 30일 안에 내야 합니다.
+  body: |
+    법원에서 이혼 소장 부본을 받으면 함께 온 안내문에 답변서 제출 기한이 적혀 있습니다. 원고의 청구를 다투려는 피고는 소장 부본을 받은 날부터 30일 안에 답변서를 내야 하고, 이 기간을 넘기면 원고의 주장만으로 절차가 진행되어 불리해질 수 있습니다.
+
+    답변서에는 이혼 자체에 동의하는지, 원고가 주장하는 이혼 사유와 사실관계 중 무엇을 인정하고 무엇을 부인하는지, 위자료·재산분할·친권자와 양육자·양육비에 대한 의견을 적습니다. 주장을 뒷받침하는 증거도 함께 내거나 나중에 낼 수 있습니다.
+
+    피고도 이혼을 원하면서 자신이 받아야 할 위자료나 재산분할을 따로 청구하고 싶다면 답변서와 함께 반소를 내는 방법을 검토합니다. 감정적인 표현보다 사실과 증거 중심으로 정리하는 것이 조정과 재판에 도움이 됩니다.
+  law: 민사소송법 제256조 / 가사소송법 제12조
+  links: [[서울가정법원 이혼 절차, /divorce/seoul-family-court/], [이혼소송 준비 자료 체크리스트, /checklists/]]
+  trial: "소장 접수부터 답변서, 조정, 판결까지의 순서는 [[재판이혼.com의 재판이혼 절차 안내]]에 정리했습니다."
+  trial_url: "https://xn--hu5b1dm87a38c.com/guide/process.php"
+  see: [judicial-divorce, counterclaim, mediation, divorce-grounds]
+
+- term: 반소
+  slug: counterclaim
+  aka: [이혼 반소, 반소장]
+  short: 반소는 소송을 당한 피고가 같은 소송 절차 안에서 거꾸로 원고를 상대로 청구를 제기하는 것으로, 이혼소송에서는 피고가 원고에게 이혼, 위자료, 재산분할 등을 함께 청구할 때 많이 씁니다.
+  body: |
+    예를 들어 배우자가 먼저 이혼소송을 냈는데 피고도 이혼에는 동의하지만 혼인 파탄의 책임은 원고에게 있다고 생각한다면, 반소로 원고에게 위자료와 재산분할, 친권자·양육자 지정 등을 청구할 수 있습니다. 반소를 내면 원고의 청구(본소)와 피고의 청구(반소)를 한 재판에서 함께 판단받습니다.
+
+    반소는 본소가 계속 중인 법원에 변론이 끝나기 전까지 낼 수 있고, 본소의 청구나 방어방법과 서로 관련이 있어야 하며 소송절차를 현저히 늦추지 않아야 합니다.
+
+    반소를 내지 않고 답변서로 원고의 청구를 다투기만 하면, 피고 쪽의 위자료나 재산분할 청구는 판단받지 못할 수 있습니다. 원고가 나중에 소를 취하하더라도 이미 낸 반소는 그대로 진행될 수 있다는 점도 함께 알아 두면 좋습니다.
+  law: 민사소송법 제269조 / 가사소송법 제12조, 제14조
+  links: [[서울가정법원 이혼 절차, /divorce/seoul-family-court/], [재산분할 기준과 절차, /divorce/property-division/]]
+  trial: "이혼소송이 소장 접수부터 판결까지 어떤 순서로 진행되는지는 [[재판이혼.com의 재판이혼 절차 안내]]에 정리했습니다."
+  trial_url: "https://xn--hu5b1dm87a38c.com/guide/process.php"
+  see: [answer-to-complaint, judicial-divorce, alimony-damages, property-division]
+
+- term: 친권상실
+  slug: loss-of-parental-authority
+  aka: [친권상실 선고, 친권 일시정지, 친권 일부제한]
+  short: 친권상실은 부모가 친권을 남용해 자녀의 복리를 현저히 해치거나 해칠 우려가 있을 때 가정법원이 그 부모의 친권을 잃게 하는 선고입니다.
+  body: |
+    자녀, 자녀의 친족, 검사, 지방자치단체의 장이 가정법원에 청구할 수 있습니다. 법원은 친권을 아예 잃게 하는 상실 외에도, 일정 기간 친권 행사를 멈추게 하는 일시 정지나 거소 지정·특정 법률행위처럼 일부 사항에 한해 친권을 제한하는 선고를 할 수 있습니다.
+
+    친권의 일시 정지는 법원이 기간을 정해 선고하며 그 기간은 2년을 넘을 수 없고, 자녀의 복리를 위해 필요하면 2년 범위에서 한 차례 연장할 수 있습니다. 친권상실은 일시 정지나 일부 제한 같은 다른 조치로는 자녀를 보호하기 어려울 때에만 선고됩니다.
+
+    친권상실이 선고되더라도 부모로서 자녀를 부양할 의무가 없어지는 것은 아닙니다. 상실의 원인이 사라지면 본인이나 친족 등이 법원에 실권 회복을 청구할 수 있습니다.
+  law: 민법 제924조, 제924조의2, 제925조의2, 제926조, 제927조의2
+  links: [[양육권·친권 판단 기준, /divorce/custody/]]
+  trial: "법원이 친권자와 양육자를 정하는 기준은 [[재판이혼.com의 친권·양육권 안내]]에서 설명합니다."
+  trial_url: "https://xn--hu5b1dm87a38c.com/guide/custody.php"
+  see: [parental-authority, custody, change-of-custodian]
