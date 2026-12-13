@@ -379,6 +379,8 @@ def hero_slot(page):
         return selfcheck.hub_hero(selfcheck.index_entries(SELFCHECK, PAGES, POSTS, AREAS, TERMS), CFG, SELFCHECK)
     if page.get("body") == "selfcheck-field":
         return ""
+    if page.get("path") == "/contact/":
+        return ""
     if page.get("path") == "/":
         # 홈: 위에는 자가점검, 상담 버튼은 아래 '상담 연결' 칸으로
         return ('<a class="sc-home-start" href="/check/"><strong>상담 전 자가점검 시작하기</strong>'
@@ -599,7 +601,7 @@ def body_for(key, page):
             + ('<section class="profile"><h2>방송·언론</h2>' + ul(pf["media"]) + "</section>" if pf.get("media") else "")
             + ('<section class="profile"><h2>상담 언어</h2>' + ul(pf["languages"]) + "</section>" if pf.get("languages") else "")
             + ('<section class="profile"><h2>다른 공식 채널</h2><ul>'
-               + "".join(f'<li><a href="{e(u)}" rel="me noopener">{e(channel_label(u))}</a></li>' for u in CFG.get("person_same_as", []) if "wikidata" not in u)
+               + "".join(f'<li><a href="{e(u)}" rel="me noopener">{e(channel_label(u))}</a></li>' for u in CFG.get("person_same_as", []) if not any(x in u for x in ("wikidata", "github.com", "huggingface.co", "orcid.org", "zenodo.org", "doi.org")))
                + "</ul></section>" if CFG.get("person_same_as") else "")
         )
     if kind == "faq":
@@ -687,13 +689,13 @@ def body_for(key, page):
                 return ""
             f, alt, w, h = imgs[i]
             return (f'<figure class="post-img"><img src="{p["path"]}{f}" alt="{e(alt)}" width="{w}" height="{h}"'
-                    f'{" loading=lazy" if i else ""}><figcaption>{e(alt)}</figcaption></figure>')
+                    f' loading="lazy"></figure>')
         body_html = p["body_html"]
-        if len(imgs) > 2:
-            if "<h2>정리</h2>" in body_html:
-                body_html = body_html.replace("<h2>정리</h2>", fig(2) + "<h2>정리</h2>", 1)
-            else:
-                body_html += fig(2)
+        # 대표 이미지(0)는 검색·공유용으로만 쓰고, 요약·정리표 이미지(1·2)는 글 끝에 한 번만
+        save_imgs = fig(2) + fig(1)
+        save_block = (f'<section class="save-imgs"><h2>저장해 두기 좋은 요약 이미지</h2><div class="save-grid">{save_imgs}</div></section>'
+                      if save_imgs else "")
+        show_summary = "결론부터" not in body_html[:400]
         cs = p.get("case")
         case_box = ""
         if cs:
@@ -701,12 +703,10 @@ def body_for(key, page):
             src = (f'<p class="case-src">원문: <a href="{e(cs["url"])}" rel="noopener">{e(cs.get("source", "대법원 판례"))}</a></p>' if cs.get("url") else "")
             case_box = ('<aside class="case-box"><p class="case-label">판례 해설</p><dl>'
                         + "".join(f"<dt>{k}</dt><dd>{e(str(v))}</dd>" for k, v in rows if v) + "</dl>" + src + "</aside>")
-        return (fig(0)
-                + case_box
-                + f'<p class="answer-box"><strong>핵심 요약</strong> {e(p["summary"])}</p>'
+        return (case_box
+                + (f'<p class="answer-box"><strong>핵심 요약</strong> {e(p["summary"])}</p>' if show_summary else "")
                 + f'<article class="post">{body_html}</article>'
-                + fig(1)
-                + ''
+                + save_block
                 + (faq_html([(f["q"], f["a"]) for f in p["faq"]]) if p["faq"] else "")
                 + trial_links(p.get("trial"))
                 + f'<p class="more"><a href="{cat}">{e(p["category"])} 분야 안내 →</a> · <a href="/column/">칼럼 목록 →</a></p>'
@@ -834,7 +834,9 @@ def render(key, page):
 <header class="site-header">
   <div class="wrap">
     <a class="logo" href="/">{e(BRAND)}<small>{e(OFFICE)}</small></a>
-    <nav>{nav}</nav>
+    <button class="nav-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" aria-controls="site-nav"
+      onclick="var o=document.body.classList.toggle('nav-open');this.setAttribute('aria-expanded',o)"><span></span><span></span><span></span></button>
+    <nav id="site-nav">{nav}</nav>
   </div>
 </header>
 <main>
@@ -851,6 +853,10 @@ def render(key, page):
     <p class="byline">글쓴이: 변호사 {e(LAWYER)} · 최종 수정 <time datetime="{page.get("updated", UPDATED)}">{page.get("updated", UPDATED)}</time></p>
   </div>
 </main>
+<div class="mobile-bar" role="navigation" aria-label="바로 상담">
+  <a class="mb-tel" href="tel:{e((CFG.get("mobile") or CFG["phone"]).replace("-", ""))}">전화 상담</a>
+  <a class="mb-kakao" href="{e(CFG["kakao_url"])}" target="_blank" rel="noopener">카카오톡 상담</a>
+</div>
 <footer class="site-footer">
   <div class="wrap">
     <dl class="office">{office_lines()}</dl>
