@@ -16,6 +16,9 @@ faq:
 trial:
   - ["상간자 위자료 소송, 언제까지 누구에게 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/column/affair-alimony.php"]
   - ["이혼 위자료 청구 기준 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/guide/alimony.php"]
+more:
+  - ["상간소송 위자료 산정 기준 (BK법률사무소)", "https://bk-lawoffice.com/adultery-lawsuit-consolation-money/"]
+  - ["상간소송 소장을 받았다면 (BK법률사무소)", "https://bk-lawoffice.com/adultery-lawsuit-defendant-response/"]
 ---
 
 **결론부터 말씀드리면**, 상간소송은 **알게 된 날부터 3년** 안에 해야 하고, 상대방이 **기혼자임을 알았다는 점**을 입증하는 것이 핵심입니다.

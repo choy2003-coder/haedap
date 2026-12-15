@@ -709,6 +709,7 @@ def body_for(key, page):
                 + save_block
                 + (faq_html([(f["q"], f["a"]) for f in p["faq"]]) if p["faq"] else "")
                 + trial_links(p.get("trial"))
+                + trial_links(p.get("more"), "더 자세히 보기")
                 + f'<p class="more"><a href="{cat}">{e(p["category"])} 분야 안내 →</a> · <a href="/column/">칼럼 목록 →</a></p>'
                 + rel)
     secs = "".join(f"<section class='topic'><h2>{e(sec[0])}</h2><p>{e(sec[1])}</p>"

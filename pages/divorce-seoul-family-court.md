@@ -16,6 +16,9 @@ faq:
     a: 안 됩니다. 협의이혼 의사확인 기일에는 부부가 함께 직접 출석해야 하며, 한쪽이 두 번 불출석하면 신청을 취하한 것으로 봅니다.
 trial:
   - ["재판이혼 절차와 기간 (재판이혼.com)", "https://xn--hu5b1dm87a38c.com/guide/process.php"]
+more:
+  - ["이혼소송 절차와 기간 (BK법률사무소)", "https://bk-lawoffice.com/divorce-lawsuit-procedure/"]
+  - ["협의이혼 절차와 숙려기간 (BK법률사무소)", "https://bk-lawoffice.com/uncontested-divorce-procedure/"]
 ---
 
 **결론부터 말씀드리면**, 서울에 사는 부부의 이혼은 **서울가정법원**에서 진행되고, 협의이혼은 **숙려기간**, 이혼소송은 **조정 → 가사조사 → 재판** 순서로 진행됩니다.
