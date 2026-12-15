@@ -13,7 +13,7 @@
     <button type="button" class="btn-calc" id="dl-run">마감일 계산하기</button>
   </form>
   <div id="dl-out" class="calc-result" hidden aria-live="polite"></div>
-  <p class="calc-note">민법 제157조·제160조·제161조와 형사소송법 제66조의 기간 계산 방식(첫날 빼고 계산, 마지막 날이 토요일·일요일·공휴일이면 다음 날로 연장)을 적용한 <strong>참고용 계산</strong>입니다. 주말·양력 공휴일과 그 대체공휴일은 반영하지만, 설날·추석(음력)·부처님오신날과 선거일 같은 임시공휴일은 자동으로 반영되지 않으니 달력에서 꼭 확인하세요. 송달일·고지일이 언제인지에 따라 결과가 달라질 수 있어, 실제 제출은 마감일보다 여유 있게 하시기 바랍니다.</p>
+  <p class="calc-note">민법 제157조·제160조·제161조와 형사소송법 제66조의 기간 계산 방식(첫날 빼고 계산, 마지막 날이 토요일·일요일·공휴일이면 다음 날로 연장)을 적용한 <strong>참고용 계산</strong>입니다. 주말·양력 공휴일(2026년 5월 1일부터 공휴일이 된 노동절·제헌절 포함)과 그 대체공휴일은 반영하지만, 설날·추석(음력)·부처님오신날과 선거일 같은 임시공휴일은 자동으로 반영되지 않으니 달력에서 꼭 확인하세요. 송달일·고지일이 언제인지에 따라 결과가 달라질 수 있어, 실제 제출은 마감일보다 여유 있게 하시기 바랍니다.</p>
 </section>
 <script>
 (function () {
@@ -31,8 +31,11 @@
     { g: "이혼·가사", k: "report", t: "협의이혼 신고", n: 3, u: "m", label: "확인서 등본을 받은 날", law: "가족관계의 등록 등에 관한 법률 제75조", note: "기간 안에 신고하지 않으면 확인의 효력이 없어집니다.", link: "/divorce/seoul-family-court/" },
     { g: "민사", k: "appeal-civ", t: "민사 판결 → 항소", n: 2, u: "w", label: "판결서를 송달받은 날", law: "민사소송법 제396조", link: "/contact/" }
   ];
-  // 날짜가 고정된 공휴일(MM-DD). 음력·대체공휴일은 미반영.
-  var FIXED = ["01-01", "03-01", "05-05", "06-06", "08-15", "10-03", "10-09", "12-25"];
+  // 날짜가 고정된 공휴일(MM-DD). 음력 공휴일은 미반영.
+  // 노동절(05-01)·제헌절(07-17)은 2026. 5. 1.부터 관공서 공휴일(관공서의 공휴일에 관한 규정, 대통령령 제36290호)
+  var FIXED = ["01-01", "03-01", "05-01", "05-05", "06-06", "07-17", "08-15", "10-03", "10-09", "12-25"];
+  var SINCE = { "05-01": 2026, "07-17": 2026 };
+  function holidayIn(list, d) { var k = ymd(d).slice(5); return list.indexOf(k) >= 0 && (!SINCE[k] || d.getFullYear() >= SINCE[k]); }
   var sel = document.getElementById("dl-type"), groups = {};
   ITEMS.forEach(function (it, i) {
     if (!groups[it.g]) { groups[it.g] = document.createElement("optgroup"); groups[it.g].label = it.g; sel.appendChild(groups[it.g]); }
@@ -66,13 +69,13 @@
     return addMonths(start, it.u === "y" ? it.n * 12 : it.n);
   }
   // 대체공휴일: 아래 공휴일이 토·일요일이면 그다음 첫 평일(공휴일 아닌 날)이 대체공휴일
-  var SUBST = ["03-01", "05-05", "08-15", "10-03", "10-09", "12-25"];
-  function isFixed(d) { return FIXED.indexOf(ymd(d).slice(5)) >= 0; }
+  var SUBST = ["03-01", "05-01", "05-05", "07-17", "08-15", "10-03", "10-09", "12-25"];
+  function isFixed(d) { return holidayIn(FIXED, d); }
   function isSubstitute(d) {
     if (d.getDay() === 0 || d.getDay() === 6 || isFixed(d)) return false;
     for (var i = 1; i <= 3; i++) {
       var p = new Date(d.getFullYear(), d.getMonth(), d.getDate() - i);
-      if (SUBST.indexOf(ymd(p).slice(5)) >= 0 && (p.getDay() === 0 || p.getDay() === 6)) {
+      if (holidayIn(SUBST, p) && (p.getDay() === 0 || p.getDay() === 6)) {
         // p 다음 날부터 d 전날까지가 모두 휴일이어야 d가 첫 평일
         var ok = true;
         for (var j = 1; j < i; j++) { var m = new Date(p.getFullYear(), p.getMonth(), p.getDate() + j); if (!(m.getDay() === 0 || m.getDay() === 6 || isFixed(m))) ok = false; }
