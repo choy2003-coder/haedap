@@ -415,7 +415,9 @@ def office_lines():
         rows.append(("휴대폰", CFG["mobile"]))
     if CFG["hours"]:
         rows.append(("상담 시간", CFG["hours"]))
-    return "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in rows)
+    out = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in rows)
+    out += '<div><dt>공식 홈페이지</dt><dd><a href="https://bk-lawoffice.com/">bk-lawoffice.com</a></dd></div>'
+    return out
 
 
 def jsonld_business():
