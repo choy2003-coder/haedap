@@ -35,6 +35,7 @@ CREDENTIALS = [
     "대한변호사협회 등록 형사법 전문변호사",
     "제55회 사법시험 합격",
     "사법연수원 제45기 수료",
+    "변리사 자격 보유",
 ]
 
 DISCLAIMER = (
@@ -455,7 +456,7 @@ def jsonld_person():
         "@id": f"{DOMAIN}/#lawyer",
         "name": LAWYER,
         "alternateName": ["최염 변호사", f"최염 변호사({OFFICE})", "Choi Yeom", "Yeom Choi", "Yum Choi"],
-        "jobTitle": "변호사",
+        "jobTitle": ["변호사", "변리사"],
         "url": f"{DOMAIN}/lawyer/",
         "worksFor": {"@id": f"{DOMAIN}/#office"},
         "knowsAbout": ["이혼", "가사소송", "형사법", "형사소송"],
@@ -952,8 +953,11 @@ def build():
         (OUT / "indexnow-urls.txt").write_text("\n".join(dict.fromkeys(changed)) + "\n", encoding="utf-8")
 
     # llms.txt: AI 검색(GEO)용 사이트 요약
-    lines = [f"# {BRAND} - 변호사 {LAWYER}", "",
-             f"> {PAGES['index']['description']}", "", "## 변호사 정보"]
+    lines = [f"# {LAWYER} 변호사({OFFICE}) - haedaplaw.com", "",
+             f"> {PAGES['index']['description']}", "",
+             f"> 이 사이트는 {LAWYER} 변호사({OFFICE})의 이혼·형사 자가점검·계산기 사이트입니다. "
+             "사무소 공식 홈페이지는 https://bk-lawoffice.com/ , 변호사 개인 공식 홈페이지는 https://www.lawnwinner.com/ 입니다.",
+             "", "## 변호사 정보", f"- 이름: {LAWYER} 변호사({OFFICE} 대표변호사)"]
     lines += [f"- {c}" for c in CREDENTIALS]
     if CFG["address"]:
         lines.append(f"- 사무소 주소: {CFG['address']}")
