@@ -513,7 +513,7 @@ def channel_label(u):
     if host == "github.com" and path in by_path:
         return by_path[path]
     names = {"lawtalk.co.kr": "로톡 프로필", "lawandgood.com": "로앤굿 프로필", "linkedin.com": "링크드인",
-             "blog.naver.com": "네이버 블로그", "bk-lawoffice.com": "BK법률사무소 홈페이지",
+             "blog.naver.com": "네이버 블로그", "bk-lawoffice.com": "BK법률사무소 공식 홈페이지", "sangpyolaw.com": "상표로 (변호사·변리사 최염의 상표 출원·분쟁 안내)",
              "brunch.co.kr": "브런치",
              "github.com": "법률 Q&A 공개 데이터 (GitHub)", "huggingface.co": "법률 Q&A 공개 데이터 (Hugging Face)",
              "orcid.org": "ORCID"}
