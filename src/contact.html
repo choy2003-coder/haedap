@@ -5,7 +5,7 @@
       <label for="c-type">사건 종류</label>
       <select id="c-type">
         <option>이혼(협의·재판)</option><option>재산분할</option><option>양육권·양육비</option><option>상간소송</option>
-        <option>경찰·검찰 조사</option><option>음주운전</option><option>성범죄</option><option>사기·재산범죄</option>
+        <option>경찰 등 수사기관 조사</option><option>음주운전</option><option>성범죄</option><option>사기·재산범죄</option>
         <option>고소 대리(피해자)</option><option>기타</option>
       </select>
     </div>
@@ -25,6 +25,7 @@
   </form>
   <div id="c-out" class="calc-result" hidden></div>
   <p class="calc-note">이 양식은 입력한 내용을 서버에 저장하지 않습니다. 버튼을 누르면 휴대폰 문자 앱이 열리고, 내용을 확인한 뒤 직접 보내시면 됩니다. 민감한 내용은 상담 때 말씀해 주셔도 됩니다.</p>
+  <p class="calc-note">PC에서 바로 보내시려면 사무소 홈페이지의 <a href="https://bk-lawoffice.com/#online-consult" target="_blank" rel="noopener">온라인 상담 신청서</a>를 이용해 주세요.</p>
 </section>
 <script>
 (function () {
@@ -41,7 +42,7 @@
     if (mobile) { location.href = "sms:" + TO + sep + "body=" + encodeURIComponent(body); return; }
     var out = document.getElementById("c-out");
     out.hidden = false;
-    out.innerHTML = "<p>PC에서는 문자 앱을 열 수 없어요. 아래 내용을 복사해 <strong>" + TO.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3") +
+    out.innerHTML = "<p>PC에서는 문자 앱을 열 수 없어요. 사무소 홈페이지의 <a href='https://bk-lawoffice.com/#online-consult' target='_blank' rel='noopener'>온라인 상담 신청서</a>로 바로 보내실 수 있습니다.</p><p>또는 아래 내용을 복사해 <strong>" + TO.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3") +
       "</strong>로 문자를 보내시거나 카카오톡으로 보내 주세요.</p><textarea rows='6' readonly id='c-copy'></textarea>" +
       "<p><button type='button' class='btn-line' id='c-copy-btn'>내용 복사</button></p>";
     document.getElementById("c-copy").value = body;

@@ -59,7 +59,7 @@
   },
   {
     "id": "police-investigation",
-    "title": "경찰·검찰 조사 출석",
+    "title": "경찰 등 수사기관 조사 출석",
     "category": "형사",
     "intro": "피의자나 참고인으로 출석요구를 받았을 때 조사 전에 챙길 것입니다. 첫 조사의 진술은 이후 절차 내내 쓰이므로 미리 준비하세요.",
     "link": "/column/police-summons/",
