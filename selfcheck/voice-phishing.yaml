@@ -1,0 +1,104 @@
+# 상담 전 자가점검: 보이스피싱 연루
+# 원칙: 결과(처분·형량·지급정지 해제 여부)를 예측하지 않고, 확인할 내용·서류·할 일만 안내합니다.
+slug: voice-phishing
+cat: criminal
+name: 보이스피싱 연루
+title: 보이스피싱 연루 상담 전 자가점검
+keywords: 보이스피싱 전기통신금융사기 통장 대여 체크카드 양도 계좌 지급정지 채권소멸 수거책 전달책 인출책 현금 수거 고액 알바 대출 사기 피해금 환급 전자금융거래법
+summary: 통장·체크카드를 넘겼거나 현금 수거·전달을 했던 경우, 계좌가 지급정지된 경우, 피해를 당한 경우 각각 지금 확인할 쟁점과 할 일을 정리해 드립니다.
+examples:
+  - {title: 대출해 준다는 말에 체크카드를 보냈어요, answers: {situation: account, stage: before}}
+  - {title: 고액 알바로 현금을 받아 전달했어요, answers: {situation: courier, stage: before}}
+  - {title: 모르는 돈이 들어온 뒤 계좌가 지급정지됐어요, answers: {situation: frozen}}
+questions:
+  - id: situation
+    q: 어떤 일과 관련돼 있나요?
+    options:
+      - {v: account, label: "통장·체크카드·비밀번호를 남에게 넘겼다(대여·양도)"}
+      - {v: courier, label: "현금을 받아 전달하거나 송금했다(수거·전달·인출)"}
+      - {v: frozen, label: "내 계좌가 지급정지됐다(모르는 돈이 들어왔다)"}
+      - {v: victim, label: "보이스피싱 피해를 당했다"}
+  - id: stage
+    q: 수사는 어느 단계인가요?
+    if: {situation: [account, courier]}
+    options:
+      - {v: before, label: "경찰 연락을 받았고 아직 조사 전이다"}
+      - {v: after, label: "조사를 받았고 결과를 기다리고 있다"}
+      - {v: trial, label: "공소장 등 재판 서류를 받았다"}
+blocks:
+  - issues:
+      - 처음 연락이 어떻게 왔고(대출, 구인 광고, 지인 소개 등) 무엇을 하라고 했는지
+    docs:
+      - 상대방과 주고받은 메시지·통화 기록, 구인 광고나 대출 안내 화면
+      - 계좌 거래내역
+    todo:
+      - 상대방과의 대화를 지우지 말고 그대로 보관하세요. 속았다는 사정을 보여 줄 가장 중요한 자료입니다.
+    links:
+      - [보이스피싱 연루 대응 사례·안내 블로그, "https://choiyeom-lawyer.blogspot.com/"]
+  - when: {situation: [account]}
+    laws:
+      - 전자금융거래법 제6조 제3항(접근매체의 양도 등 금지), 제49조(벌칙)
+    issues:
+      - 대가(대출, 돈)를 받거나 받기로 하고 넘겼는지, 넘긴 이유와 경위
+      - 넘긴 계좌가 실제 범죄에 쓰였는지, 사기 방조로도 문제되는지
+    todo:
+      - 넘긴 날짜, 넘긴 방법(택배·퀵·직접), 상대방이 내세운 명목을 정리하세요.
+    dont:
+      - 상대방이 다시 연락해 계좌나 카드를 더 요구해도 응하지 마세요.
+  - when: {situation: [courier]}
+    laws:
+      - 형법 제347조(사기), 제30조(공동정범), 제32조(종범)
+    issues:
+      - 일을 시작할 때 보이스피싱 범행일 수 있다고 알았거나 의심할 만한 사정이 있었는지
+      - 몇 번, 얼마를 받거나 전달했고 수당으로 얼마를 받았는지
+    docs:
+      - 구인 과정의 대화, 받은 수당 내역, 이동 기록(교통카드, 택시 영수증)
+    todo:
+      - 피해 회복(피해자와의 합의 또는 형사공탁)을 검토하세요. 피해자가 여러 명이면 피해자별로 정리가 필요합니다.
+    links:
+      - term:settlement
+      - term:criminal-deposit
+  - when: {situation: [account, courier], stage: [before]}
+    todo:
+      - 조사 전에 경위와 자료를 정리하고, 변호인과 함께 출석하는 방법도 검토하세요.
+    dont:
+      - 경찰 연락을 무시하지 마세요. 정당한 이유 없이 계속 출석하지 않으면 체포영장이 청구될 수 있습니다.
+    links:
+      - [경찰 출석요구를 받았을 때, /column/police-summons/]
+      - term:right-to-silence
+  - when: {situation: [account, courier], stage: [after]}
+    todo:
+      - 조사에서 한 진술을 기억나는 대로 적어 두고, 보완할 자료가 있으면 정리하세요.
+    links:
+      - term:deferred-prosecution
+  - when: {situation: [account, courier], stage: [trial]}
+    laws:
+      - 형사소송법 제266조의2(의견서의 제출)
+    todo:
+      - 공소장 부본을 받은 날부터 7일 안에 의견서를 낼 수 있습니다. 첫 재판 날짜를 확인하고 반드시 출석하세요.
+    links:
+      - [서울중앙지법 형사재판 안내, /criminal/seoul-central-court/]
+  - when: {situation: [frozen]}
+    laws:
+      - 전기통신금융사기 피해 방지 및 피해금 환급에 관한 특별법 제4조(지급정지)
+    issues:
+      - 들어온 돈이 어떤 명목이었는지(물건 대금, 코인 거래, 모르는 입금 등)
+      - 금융회사에서 받은 지급정지·채권소멸 절차 안내의 날짜와 이의제기 기간
+      - 지급정지와 함께 전자금융거래 제한 대상자로 지정됐는지
+    docs:
+      - 금융회사에서 받은 지급정지 통지서·문자
+      - 입금된 돈이 정당한 거래 대금이라는 자료(거래 내역, 상대방과의 대화)
+    todo:
+      - 통지서에 적힌 이의제기 기간을 먼저 확인하세요. 기간이 짧은 경우가 많습니다.
+    dont:
+      - 모르는 돈을 돌려 달라는 연락을 받아도 바로 다른 계좌로 보내지 마세요. 또 다른 범행에 이용될 수 있습니다. 금융회사나 수사기관을 통해 처리하세요.
+  - when: {situation: [victim]}
+    issues:
+      - 돈을 보낸 계좌와 시각, 금액
+    todo:
+      - 바로 112나 돈을 보낸(또는 받은) 금융회사에 지급정지를 요청하고, 피해구제 신청을 하세요. 빠를수록 돈이 남아 있을 가능성이 높습니다.
+      - 경찰에 신고해 사건사고사실확인원을 받아 두세요. 피해구제 신청에 필요합니다.
+    dont:
+      - "\"돈을 찾아 주겠다\"는 연락에 다시 돈이나 개인정보를 보내지 마세요. 2차 피해가 많습니다."
+    links:
+      - term:criminal-complaint

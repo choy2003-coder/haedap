@@ -1,0 +1,106 @@
+# 상담 전 자가점검: 성범죄 조사
+# 원칙: 결과(처분·형량·신상정보 등록 여부)를 예측하지 않고, 확인할 내용·서류·할 일만 안내합니다.
+slug: sex-crime
+cat: criminal
+name: 성범죄 조사
+title: 성범죄 조사 상담 전 자가점검
+keywords: 성범죄 강제추행 추행 불법촬영 몰카 카메라촬영 통신매체이용음란 통매음 강간 준강간 성폭력 신상정보 등록 휴대폰 압수 피해자 고소
+summary: 성범죄로 경찰 연락을 받았거나 휴대전화를 압수당한 경우, 또는 피해를 신고하려는 경우 지금 확인할 쟁점과 준비할 것을 정리해 드립니다.
+examples:
+  - {title: 강제추행으로 경찰 출석요구를 받았어요, answers: {role: accused, type: touch, stage: before}}
+  - {title: 불법촬영 혐의로 휴대폰을 압수당했어요, answers: {role: accused, type: camera, stage: seized}}
+  - {title: 성추행 피해를 신고하고 싶어요, answers: {role: victim, type: touch}}
+questions:
+  - id: role
+    q: 어느 쪽인가요?
+    options:
+      - {v: accused, label: "혐의를 받고 있다(경찰 연락·압수를 받았다)"}
+      - {v: victim, label: "피해를 당해 신고하려 한다(또는 신고했다)"}
+  - id: type
+    q: 어떤 일과 관련돼 있나요?
+    options:
+      - {v: touch, label: "신체 접촉(추행)"}
+      - {v: camera, label: "촬영·영상(불법촬영, 유포)"}
+      - {v: online, label: "메시지·온라인(음란한 말·사진 전송)"}
+      - {v: rape, label: "강간·준강간(술에 취한 상태 등)"}
+  - id: stage
+    q: 지금 어느 단계인가요?
+    if: {role: [accused]}
+    options:
+      - {v: before, label: "출석요구를 받았고 아직 조사 전이다"}
+      - {v: seized, label: "휴대전화 등을 압수당했다"}
+      - {v: after, label: "조사를 받았고 결과를 기다리고 있다"}
+blocks:
+  - issues:
+      - 일이 있었던 날짜·장소와 당사자의 관계, 앞뒤 상황
+    todo:
+      - 기억이 흐려지기 전에 그날 있었던 일을 시간 순서로 적어 두세요.
+    links:
+      - [성범죄 사건 안내, /criminal/sex-crime/]
+  - when: {type: [touch]}
+    laws:
+      - 형법 제298조(강제추행)
+      - 성폭력범죄의 처벌 등에 관한 특례법 제11조(공중밀집장소에서의 추행)
+  - when: {type: [camera]}
+    laws:
+      - 성폭력범죄의 처벌 등에 관한 특례법 제14조(카메라 등을 이용한 촬영)
+  - when: {type: [online]}
+    laws:
+      - 성폭력범죄의 처벌 등에 관한 특례법 제13조(통신매체를 이용한 음란행위)
+  - when: {type: [rape]}
+    laws:
+      - 형법 제297조(강간), 제299조(준강간·준강제추행)
+  - when: {role: [accused]}
+    issues:
+      - 상대방의 동의가 있었는지, 그 동의를 보여 주는 앞뒤 대화나 정황이 있는지
+      - 유죄가 확정되면 신상정보 등록 대상이 될 수 있는 죄인지
+    docs:
+      - 사건 전후에 상대방과 주고받은 메시지(지우지 말고 그대로 보관)
+      - 그날 동선을 보여 줄 자료(결제 내역, 교통카드 기록, 함께 있던 사람 연락처)
+    dont:
+      - 피해자에게 직접 연락하거나 찾아가지 마세요. 사과 목적이라도 2차 피해나 보복 우려로 받아들여질 수 있습니다. 합의는 변호인을 통하는 것이 안전합니다.
+      - 휴대전화나 클라우드의 자료를 지우지 마세요. 복구될 수 있고, 삭제한 사실 자체가 불리한 사정이 됩니다.
+      - 함께 있던 사람과 사실과 다르게 말을 맞추지 마세요.
+    links:
+      - term:sex-offender-registration
+      - term:settlement
+  - when: {role: [accused], stage: [before]}
+    todo:
+      - 조사 날짜가 맞지 않으면 조정을 요청할 수 있습니다. 진술할 내용과 자료를 미리 정리하고, 변호인과 함께 출석하는 방법도 검토하세요.
+    links:
+      - [경찰 출석요구를 받았을 때, /column/police-summons/]
+      - term:right-to-silence
+      - term:interrogation-record
+  - when: {role: [accused], stage: [seized]}
+    issues:
+      - 압수 범위가 영장에 적힌 범위를 넘었는지, 휴대전화 정보를 골라 내는 과정(선별 절차)에 참여할 기회를 받았는지
+    docs:
+      - 압수목록과 영장 사본(받았다면), 압수 당시 상황 메모
+    todo:
+      - 휴대전화 정보를 분석하는 과정에 참여하겠다는 뜻을 수사기관에 밝히고, 받은 압수목록을 보관하세요.
+    links:
+      - term:search-and-seizure
+  - when: {role: [accused], stage: [after]}
+    todo:
+      - 조사에서 받은 질문과 답한 내용을 기억나는 대로 적어 두고, 진술을 보완할 자료가 있으면 정리하세요.
+    links:
+      - term:deferred-prosecution
+  - when: {role: [victim]}
+    laws:
+      - 성폭력범죄의 처벌 등에 관한 특례법 제27조(성폭력범죄 피해자에 대한 변호사 선임의 특례)
+    issues:
+      - 피해 직후의 증거(옷, 메시지, CCTV, 진료 기록)가 남아 있는지
+    docs:
+      - 가해자와 주고받은 메시지, 사건 직후 지인에게 이야기한 기록
+      - 병원 진료 기록이나 상담 기록(있다면)
+    todo:
+      - 112나 해바라기센터(성폭력 피해자 통합지원센터)에 도움을 요청할 수 있습니다.
+      - 피해자를 위한 국선변호사 제도를 이용할 수 있는지 확인하세요.
+    dont:
+      - 증거가 될 수 있는 메시지나 사진을 지우지 마세요.
+    links:
+      - term:victim-legal-counsel
+      - term:criminal-complaint
+  - when: {role: [victim], type: [camera, online]}
+    todo:
+      - 촬영물이 퍼질 우려가 있으면 디지털성범죄피해자지원센터에 삭제 지원을 요청할 수 있습니다. 게시된 주소와 화면을 먼저 기록해 두세요.

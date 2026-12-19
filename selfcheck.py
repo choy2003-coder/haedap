@@ -15,10 +15,10 @@ CATS = {"criminal": "형사", "divorce": "이혼·가사"}
 
 # 시작 화면 분야 목록: (분류, 이름, 준비된 slug 또는 None)
 GROUPS = [
-    ("형사", [("음주운전", "drunk-driving"), ("사기(고소당함·고소하려 함)", None), ("성범죄 조사", None),
-             ("보이스피싱 연루", None), ("폭행", None), ("스토킹", None)]),
-    ("이혼·가사", [("협의이혼", None), ("이혼소송", None), ("상간(청구·피소)", "adultery"),
-                 ("양육비(산정·미지급·변경)", None), ("재산분할", None)]),
+    ("형사", [("음주운전", "drunk-driving"), ("사기(고소당함·고소하려 함)", "fraud"), ("성범죄 조사", "sex-crime"),
+             ("보이스피싱 연루", "voice-phishing"), ("폭행", "assault"), ("스토킹", "stalking")]),
+    ("이혼·가사", [("협의이혼", "consensual-divorce"), ("이혼소송", "divorce-lawsuit"), ("상간(청구·피소)", "adultery"),
+                 ("양육비(산정·미지급·변경)", "child-support"), ("재산분할", "property-division")]),
 ]
 
 SECTIONS = [("laws", "관련 법조문"), ("issues", "확인할 쟁점"), ("docs", "준비할 서류·자료"),

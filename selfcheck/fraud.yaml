@@ -1,0 +1,135 @@
+# 상담 전 자가점검: 사기(고소당함·고소하려 함)
+# 원칙: 결과(처분·형량·회수 가능성)를 예측하지 않고, 확인할 내용·서류·할 일·기한만 안내합니다.
+slug: fraud
+cat: criminal
+name: 사기(고소당함·고소하려 함)
+title: 사기 사건 상담 전 자가점검
+keywords: 사기 사기죄 고소 피소 고소장 돈을 안 갚음 차용 투자사기 중고거래 편취 피해금 변제 합의 배상명령 특경법
+summary: 사기로 고소를 당한 경우와 사기 피해로 고소하려는 경우 모두, 지금 확인할 쟁점과 준비할 자료, 할 일을 정리해 드립니다.
+examples:
+  - {title: 빌린 돈을 못 갚았는데 사기로 고소당했어요, answers: {role: accused, kind: loan, amount: under5, stage: before}}
+  - {title: 중고거래 사기를 당해 고소하려 해요, answers: {role: victim, kind: trade, amount: under5, vstage: none}}
+  - {title: 투자 사기로 고소장을 냈는데 진행이 느려요, answers: {role: victim, kind: invest, amount: under5, vstage: filed}}
+questions:
+  - id: role
+    q: 어느 쪽인가요?
+    options:
+      - {v: accused, label: "사기로 고소를 당했다(경찰 연락을 받았다)"}
+      - {v: victim, label: "사기를 당해 고소하려 한다(또는 이미 고소했다)"}
+  - id: kind
+    q: 어떤 거래였나요?
+    options:
+      - {v: loan, label: "돈을 빌려주고 받는 관계(차용금)"}
+      - {v: invest, label: "투자·동업 명목으로 돈이 오갔다"}
+      - {v: trade, label: "물건·중고거래, 용역 대금"}
+      - {v: other, label: "그 밖의 거래"}
+  - id: amount
+    q: 문제가 된 금액은 어느 정도인가요?
+    options:
+      - {v: under5, label: "5억 원 미만"}
+      - {v: over5, label: "5억 원 이상"}
+      - {v: unknown, label: "정확히 모르겠다"}
+  - id: stage
+    q: 지금 어느 단계인가요?
+    if: {role: [accused]}
+    options:
+      - {v: before, label: "아직 경찰 조사를 받기 전이다"}
+      - {v: after, label: "조사를 받았고 결과를 기다리고 있다"}
+      - {v: trial, label: "공소장 등 재판 서류를 받았다"}
+  - id: vstage
+    q: 고소는 어떻게 됐나요?
+    if: {role: [victim]}
+    options:
+      - {v: none, label: "아직 고소하지 않았다"}
+      - {v: filed, label: "고소장을 냈고 수사 중이다"}
+      - {v: closed, label: "불송치·불기소 통지를 받았다"}
+blocks:
+  - laws:
+      - 형법 제347조(사기)
+    issues:
+      - 돈을 받을 당시 처음부터 갚거나 약속을 지킬 생각과 능력이 있었는지(사기죄는 이 시점의 속일 의사가 핵심 쟁점입니다)
+      - 돈이 오간 날짜·금액·방법과 그때 한 약속의 내용
+    docs:
+      - 계좌이체 내역, 차용증·계약서, 영수증
+      - 카카오톡·문자·통화 기록 등 당시 오간 대화 전부(캡처보다 원본 보관이 중요합니다)
+      - 사건 경위를 날짜 순서로 적은 메모
+    todo:
+      - 거래가 시작된 때부터 지금까지 있었던 일을 날짜 순서로 한 장에 정리하세요.
+    links:
+      - [사기·재산범죄 안내, /criminal/fraud/]
+      - term:fraud
+  - when: {amount: [over5]}
+    laws:
+      - 특정경제범죄 가중처벌 등에 관한 법률 제3조(이득액 5억 원 이상)
+    issues:
+      - 이득액이 5억 원 이상이면 형법이 아니라 특정경제범죄법으로 더 무겁게 처벌하는 조항이 적용됩니다. 이득액을 어떻게 계산하는지가 다투어질 수 있습니다.
+  - when: {role: [accused]}
+    issues:
+      - 일부라도 갚은 내역, 갚으려고 노력한 사정, 사업이 어려워진 객관적 이유가 있는지
+      - 상대방이 위험을 알고 투자했는지 등 거래 당시 상대방이 알고 있던 사정
+    docs:
+      - 변제 내역과 변제 계획을 보여 줄 자료
+      - 사업 실패라면 매출·지출 자료, 거래처와의 계약서
+    todo:
+      - 피해 회복(변제·합의)을 할 수 있는지 검토하세요. 사기죄는 합의해도 처벌을 원하지 않는다는 의사만으로 사건이 끝나지는 않지만, 피해 회복은 처분과 양형에 중요한 사정입니다.
+    dont:
+      - 고소인에게 고소 취하를 강요하거나 위협하는 연락을 하지 마세요. 별도의 범죄가 될 수 있습니다.
+      - 대화 기록을 지우지 마세요. 나에게 유리한 내용도 함께 사라집니다.
+    links:
+      - term:settlement
+      - term:criminal-deposit
+  - when: {role: [accused], stage: [before]}
+    todo:
+      - 출석요구를 받았다면 날짜 조정을 요청할 수 있고, 조사 전에 진술할 내용과 자료를 정리하세요.
+    dont:
+      - 경찰 연락을 무시하지 마세요. 정당한 이유 없이 계속 출석하지 않으면 체포영장이 청구될 수 있습니다.
+    links:
+      - [경찰 출석요구를 받았을 때, /column/police-summons/]
+      - [경찰 조사 준비물 체크리스트, /checklists/#police-investigation]
+      - term:right-to-silence
+  - when: {role: [accused], stage: [after]}
+    todo:
+      - 조사에서 받은 질문과 답한 내용을 기억나는 대로 적어 두고, 빠뜨린 자료가 있으면 의견서와 함께 낼 수 있는지 검토하세요.
+    links:
+      - term:police-non-referral
+  - when: {role: [accused], stage: [trial]}
+    laws:
+      - 형사소송법 제266조의2(의견서의 제출)
+    todo:
+      - 공소장 부본을 받은 날부터 7일 안에 의견서를 낼 수 있습니다. 첫 재판 날짜를 확인하고 반드시 출석하세요.
+    links:
+      - [서울중앙지법 형사재판 안내, /criminal/seoul-central-court/]
+  - when: {role: [victim]}
+    laws:
+      - 형사소송법 제223조(고소권자), 제237조(고소의 방식)
+    issues:
+      - 상대방의 이름·연락처·계좌 등 누구인지 특정할 수 있는 정보가 있는지
+      - 형사 고소와 별도로 돈을 돌려받기 위한 민사 절차(지급명령, 소송, 가압류)를 함께 할지
+    docs:
+      - 상대방 인적사항(이름, 연락처, 계좌, 사이트·앱 아이디)
+      - 피해 금액을 보여 주는 송금·결제 내역
+    todo:
+      - 상대방이 재산을 빼돌릴 우려가 있으면 가압류를 먼저 검토하세요. 형사 절차만으로는 돈이 자동으로 돌아오지 않습니다.
+    dont:
+      - 사실과 다르거나 부풀린 내용으로 고소하지 마세요. 무고죄 문제가 생길 수 있습니다.
+    links:
+      - [고소장 작성 준비 체크리스트, /checklists/#criminal-complaint]
+      - term:criminal-complaint
+      - term:provisional-seizure
+      - term:false-accusation
+  - when: {role: [victim], vstage: [filed]}
+    todo:
+      - 수사 담당자와 사건번호를 확인하고, 새로 찾은 자료는 추가 제출하세요.
+      - 재판이 열리면 형사 재판에서 피해금 배상을 함께 구하는 배상명령 신청을 검토하세요.
+    links:
+      - term:compensation-order
+      - [배상명령, 형사재판에서 피해금 받기, /column/criminal-compensation-order/]
+  - when: {role: [victim], vstage: [closed]}
+    issues:
+      - 경찰 불송치라면 이의신청, 검사 불기소라면 항고 등 다음 절차와 각 기한
+    todo:
+      - 통지서를 받은 날짜를 확인하고, 불송치·불기소 이유를 확인하기 위해 결정서나 수사기록 열람·등사를 신청하세요.
+    links:
+      - term:police-non-referral
+      - term:non-indictment
+      - term:ruling-application

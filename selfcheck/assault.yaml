@@ -1,0 +1,96 @@
+# 상담 전 자가점검: 폭행
+# 원칙: 결과(처분·형량)를 예측하지 않고, 확인할 내용·서류·할 일만 안내합니다.
+slug: assault
+cat: criminal
+name: 폭행
+title: 폭행 사건 상담 전 자가점검
+keywords: 폭행 상해 쌍방폭행 맞았다 때렸다 싸움 시비 특수폭행 가정폭력 진단서 합의 처벌불원 반의사불벌
+summary: 폭행으로 신고를 당했거나 폭행을 당한 경우, 다친 정도와 관계에 따라 확인할 쟁점과 준비할 자료, 할 일을 정리해 드립니다.
+examples:
+  - {title: 술자리 시비로 폭행 신고를 당했어요, answers: {role: accused, injury: none, tool: "no", relation: stranger}}
+  - {title: 맞아서 전치 2주 진단을 받았어요, answers: {role: victim, injury: injured, tool: "no", relation: stranger}}
+  - {title: 서로 때려서 둘 다 입건됐어요, answers: {role: both, injury: injured, tool: "no", relation: stranger}}
+questions:
+  - id: role
+    q: 어느 쪽인가요?
+    options:
+      - {v: accused, label: "폭행으로 신고를 당했다"}
+      - {v: victim, label: "폭행을 당했다"}
+      - {v: both, label: "서로 때려서 둘 다 문제가 됐다(쌍방)"}
+  - id: injury
+    q: 다친 사람이 있나요?
+    options:
+      - {v: none, label: "다친 사람은 없다"}
+      - {v: injured, label: "다쳐서 진단을 받았거나 받을 예정이다"}
+  - id: tool
+    q: 물건을 쓰거나 여러 사람이 함께 때렸나요?
+    options:
+      - {v: "no", label: "아니다"}
+      - {v: "yes", label: "그렇다(물건 사용, 여럿이 함께)"}
+  - id: relation
+    q: 상대방과는 어떤 관계인가요?
+    options:
+      - {v: stranger, label: "모르는 사람, 지인, 직장 동료 등"}
+      - {v: family, label: "배우자, 가족, 동거하는 사람"}
+blocks:
+  - issues:
+      - 누가 먼저 어떻게 시작했는지, 몇 번 어떤 방법으로 때렸는지
+    docs:
+      - 현장 CCTV 위치 메모, 블랙박스·휴대전화 영상
+      - 목격자 이름과 연락처
+      - 112 신고 시각과 출동 경찰서 정보
+    todo:
+      - CCTV는 보관 기간이 짧아 지워질 수 있습니다. 위치를 확인하고 빨리 보존을 요청하세요.
+      - 그날 있었던 일을 시간 순서로 적어 두세요.
+  - when: {injury: [none], tool: ["no"], relation: [stranger]}
+    laws:
+      - 형법 제260조(폭행)
+    issues:
+      - 단순 폭행은 피해자가 처벌을 원하지 않는다는 뜻을 밝히면 처벌할 수 없는 반의사불벌죄입니다(형법 제260조 제3항).
+    links:
+      - term:non-prosecution-against-will
+  - when: {injury: [injured]}
+    laws:
+      - 형법 제257조(상해)
+    issues:
+      - 다친 정도(진단 주수)와 진단이 폭행 때문에 생긴 것인지. 상해죄는 반의사불벌죄가 아니어서 합의해도 사건이 바로 끝나지는 않지만, 합의는 처분과 양형에 중요한 사정입니다.
+    docs:
+      - 진단서, 상처 사진(날짜가 보이게), 치료비 영수증
+  - when: {tool: ["yes"]}
+    laws:
+      - 형법 제261조(특수폭행), 제258조의2(특수상해)
+    issues:
+      - 위험한 물건을 쓰거나 여럿이 함께 때린 경우 특수폭행·특수상해 등 더 무거운 조항이 문제됩니다. 쓴 물건이 무엇이었는지가 쟁점이 될 수 있습니다.
+  - when: {relation: [family]}
+    laws:
+      - 가정폭력범죄의 처벌 등에 관한 특례법
+    issues:
+      - 가정폭력 사건은 일반 형사재판 대신 가정보호사건으로 처리될 수 있고, 임시조치(접근금지 등)가 내려질 수 있습니다.
+    todo:
+      - 이혼까지 생각하고 있다면 폭력 관련 자료를 이혼 증거로도 함께 정리하세요.
+    links:
+      - [재판상 이혼사유 6가지(재판이혼.com), "https://xn--hu5b1dm87a38c.com/guide/grounds.php"]
+  - when: {role: [accused, both]}
+    todo:
+      - 상대방이 다쳤다면 사과와 치료비 등 피해 회복을 검토하세요. 직접 연락이 어렵거나 상대방이 원하지 않으면 변호인을 통하세요.
+    dont:
+      - 상대방에게 반복해서 연락하거나 합의를 재촉하지 마세요.
+      - 함께 있던 사람과 사실과 다르게 말을 맞추지 마세요.
+    links:
+      - term:settlement
+      - term:criminal-deposit
+      - [경찰 출석요구를 받았을 때, /column/police-summons/]
+  - when: {role: [both]}
+    issues:
+      - 내가 한 행동이 상대방의 공격을 막기 위한 것이었는지(정당방위 해당 여부는 매우 좁게 인정되므로 구체적 사정이 중요합니다)
+    laws:
+      - 형법 제21조(정당방위)
+  - when: {role: [victim]}
+    todo:
+      - 다쳤다면 바로 진료를 받고 진단서를 발급받으세요.
+      - 처벌을 원하는지, 치료비·위자료를 받고 합의할지 정리해 두세요. 형사 절차와 별도로 민사 손해배상을 청구할 수 있습니다.
+    dont:
+      - 화가 나더라도 상대방을 찾아가 따지지 마세요. 새로운 다툼이 될 수 있습니다.
+    links:
+      - term:criminal-complaint
+      - term:compensation-order
