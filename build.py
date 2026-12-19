@@ -800,9 +800,14 @@ def render(key, page):
     og_image = ""
     img = (page["post"]["images"][0] if page.get("post") and page["post"]["images"]
            else page["images"][0] if page.get("images") else None)
+    src = None
     if img:
         f, alt, w, h = img
         src = f"{DOMAIN}{page['path']}{f}"
+    elif SITE_OG:
+        f, alt, w, h = SITE_OG
+        src = f"{DOMAIN}/{f}"
+    if src:
         og_image = (f'<meta property="og:image" content="{src}">\n<meta property="og:image:width" content="{w}">\n'
                     f'<meta property="og:image:height" content="{h}">\n<meta property="og:image:alt" content="{e(alt)}">\n'
                     f'<meta name="twitter:card" content="summary_large_image">\n')
@@ -874,6 +879,9 @@ def render(key, page):
 """
 
 
+SITE_OG = []  # 글 이미지가 없는 페이지의 기본 og:image (build()에서 채움)
+
+
 def build():
     PAGES.update(termdict.page_dicts(TERMS, BRAND))
     PAGES.update(selfcheck.page_dicts(SELFCHECK, BRAND))
@@ -899,6 +907,10 @@ def build():
             images.hero(d / fname, pg["h1"] + " · " + pg["lead"].split(",")[0].split(".")[0], "이혼·형사", LAWYER,
                         "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""), "도구")
             pg["images"] = [(fname, f"{pg['h1']} - 이혼·형사 전문변호사 {LAWYER}", 1200, 630)]
+    SITE_OG.clear()
+    if images.available():
+        images.site_default(OUT / "og-default.png", LAWYER, "대한변협 등록 이혼·형사법 전문변호사", host.replace("www.", ""))
+        SITE_OG.extend(["og-default.png", f"이혼·형사 전문변호사 {LAWYER} 법률 안내", 1200, 630])
     for key, page in PAGES.items():
         target = OUT / page["path"].strip("/") / "index.html" if page["path"] != "/" else OUT / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)

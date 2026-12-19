@@ -96,6 +96,20 @@ def hero(path, title, category, lawyer, brand_line, domain, label="칼럼"):
     im.save(path, "PNG", optimize=True)
 
 
+def site_default(path, lawyer, brand_line, domain):
+    """사이트 기본 공유 이미지 1200x630 (글 이미지가 없는 첫 화면·안내 페이지의 og:image)."""
+    w, h = 1200, 630
+    im = Image.new("RGB", (w, h), GREEN)
+    d = ImageDraw.Draw(im)
+    d.rectangle([60, 70, 60 + 8, 70 + 40], fill=GOLD)
+    d.text((84, 66), "이혼 · 형사 법률 안내", font=_font("Bold", 30), fill=(217, 196, 159))
+    _text_block(d, (60, 150), "이혼과 형사 사건, 처음부터 끝까지 함께합니다", _font("Bold", 62), w - 120, WHITE,
+                gap=1.32, max_lines=3)
+    d.text((60, 390), "BK법률사무소 · 02-584-7977", font=_font("Medium", 32), fill=(201, 210, 207))
+    _footer(d, w, h, lawyer, brand_line, domain)
+    im.save(path, "PNG", optimize=True)
+
+
 def summary_card(path, title, summary, questions, lawyer, brand_line, domain):
     w, h = 1080, 1080
     im = Image.new("RGB", (w, h), CREAM)
