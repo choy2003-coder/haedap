@@ -26,6 +26,7 @@ def load(root):
             t.setdefault("aka", [])
             t.setdefault("links", [])
             t.setdefault("see", [])
+            t.setdefault("examples", [])
             t["path"] = f"/terms/{t['slug']}/"
             terms.append(t)
     slugs = [t["slug"] for t in terms]
@@ -80,6 +81,16 @@ def _trial(t):
             f'<p>{_e(pre)}<a href="{_e(t["trial_url"])}">{_e(label)}</a>{_e(post)}</p></section>')
 
 
+def _examples(t):
+    """'이럴 때 해당돼요': 흔한 상황 예시와 상담 안내(변호사 소개·상담 문의)."""
+    if not t["examples"]:
+        return ""
+    lis = "".join(f"<li>{_e(x)}</li>" for x in t["examples"])
+    return (f'<section class="topic-block term-examples"><h2>이럴 때 해당돼요</h2><ul>{lis}</ul>'
+            f'<p>같은 상황이라도 사실관계에 따라 적용되는 절차와 결과가 달라집니다. 내 사건에 어떻게 적용되는지는 '
+            f'<a href="/lawyer/">최염 변호사 소개</a>를 보시고 <a href="/contact/">상담 문의</a>로 남겨 주세요.</p></section>')
+
+
 def body(t, by_slug):
     paras = "".join(f"<p>{_e(p.strip())}</p>" for p in t["body"].strip().split("\n\n") if p.strip())
     links = "".join(f'<li><a href="{_e(u)}">{_e(n)}</a></li>' for n, u in t["links"])
@@ -89,6 +100,7 @@ def body(t, by_slug):
             + aka
             + f'<article class="post term-body"><h2>자세히 알아보기</h2>{paras}'
             + f'<h2>근거 법령</h2><p class="term-law">{_e(t["law"])}</p></article>'
+            + _examples(t)
             + _trial(t)
             + (f'<section class="topic-block"><h2>관련 안내와 도구</h2><ul>{links}</ul></section>' if links else "")
             + (f'<section class="topic-block"><h2>함께 알아두면 좋은 용어</h2><div class="term-chips">{see}</div></section>' if see else "")
