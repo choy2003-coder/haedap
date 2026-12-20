@@ -87,7 +87,7 @@ CRIMINAL_FAQ = [
 PAGES = {
     "index": {
         "path": "/",
-        "title": f"이혼·형사 법률 용어·계산기·체크리스트 | {BRAND}",
+        "title": f"이혼·형사 자가점검과 양육비·기한 계산기, 법률 용어 사전 | {BRAND}",
         "description": (f"대한변협 등록 이혼 전문변호사·형사법 전문변호사 {LAWYER}. "
                         "협의이혼, 재판상 이혼, 재산분할, 양육권부터 경찰 조사, 구속, 형사재판까지 상담합니다."),
         "h1": "이혼과 형사 사건,<br>처음부터 끝까지 함께합니다",
@@ -99,8 +99,9 @@ PAGES = {
         "path": "/divorce/",
         "title": f"이혼 정보 정리 | 협의이혼 절차·재산분할 기한·양육비 계산 | {BRAND}",
         "description": ("협의이혼 절차, 재판상 이혼 사유, 재산분할 청구기간, 양육비 산정, 상간자 위자료까지. "
-                        f"대한변협 등록 이혼 전문변호사 {LAWYER}가 정리했습니다."),
-        "h1": "이혼",
+                        f"대한변협 등록 이혼 전문변호사 {LAWYER} 변호사가 정리했습니다."),
+        "h1": "이혼 절차·재산분할·양육비 안내",
+        "crumb": "이혼",
         "lead": "이혼은 감정과 재산, 자녀의 미래가 함께 걸린 문제입니다. 지금 단계에서 무엇을 준비해야 하는지부터 정리해 드립니다.",
         "sections": [
             ("협의이혼", "부부가 이혼과 자녀 문제에 합의했다면 가정법원의 의사확인을 거쳐 이혼할 수 있습니다. "
@@ -125,8 +126,9 @@ PAGES = {
         "path": "/criminal/",
         "title": f"형사법 전문변호사 {LAWYER} | 경찰조사·구속·형사재판",
         "description": ("경찰 출석 요구, 피의자 조사 변호인 참여, 구속영장실질심사, 합의, 형사재판, 고소 대리까지. "
-                        f"대한변협 등록 형사법 전문변호사 {LAWYER}가 정리했습니다."),
-        "h1": "형사",
+                        f"대한변협 등록 형사법 전문변호사 {LAWYER} 변호사가 정리했습니다."),
+        "h1": "형사 사건 대응: 경찰 조사부터 형사재판까지",
+        "crumb": "형사",
         "lead": "형사 사건은 첫 조사의 대응이 결과를 크게 좌우합니다. 수사 단계부터 재판까지 단계별로 함께 대응합니다.",
         "sections": [
             ("수사 단계 대응", "경찰 등 수사기관 출석 전 사실관계와 증거를 정리하고, 피의자 조사에 변호인으로 참여합니다."),
@@ -150,7 +152,7 @@ PAGES = {
     "faq": {
         "path": "/faq/",
         "title": f"자주 묻는 질문 | 이혼·형사 | {BRAND}",
-        "description": "이혼과 형사 사건에서 가장 많이 묻는 질문을 관련 법 조항과 함께 짧게 정리했습니다.",
+        "description": "협의이혼 기간, 이혼 거부 시 대처, 재산분할 기한, 양육비 기준부터 경찰 출석요구, 진술거부권, 구속까지. 이혼과 형사 사건에서 가장 많이 묻는 질문을 법 조항과 함께 정리했습니다.",
         "h1": "자주 묻는 질문",
         "lead": "상담에서 가장 많이 받는 질문을 짧게 정리했습니다.",
         "body": "faq",
@@ -235,7 +237,14 @@ def autolink_terms(body_html, cat=None, limit=8):
                 break
             if t["slug"] in used or n not in part:
                 continue
-            j = part.find(n)
+            # 단어 중간(앞 글자가 한글)에 걸린 경우는 건너뜀: 수사기관의 '사기', 불기소의 '기소'
+            # 더 긴 용어의 앞부분인 경우도 건너뜀: 기소유예의 '기소'
+            longer = [m for m, _ in names if len(m) > len(n) and m.startswith(n)]
+            j = next((mm.start() for mm in re.finditer(re.escape(n), part)
+                      if (mm.start() == 0 or not ("가" <= part[mm.start() - 1] <= "힣"))
+                      and not any(part.startswith(m, mm.start()) for m in longer)), -1)
+            if j < 0:
+                continue
             token = f"\x00{len(links)}\x00"
             links.append(f'<a class="term-link" href="{t["path"]}">{n}</a>')
             part = part[:j] + token + part[j + len(n):]
@@ -339,7 +348,7 @@ PAGES["terms"] = {
 PAGES["contact"] = {
     "path": "/contact/",
     "title": f"상담 문의 | {BRAND}",
-    "description": "이혼·형사 사건 상담 문의. 전화, 카카오톡, 문자로 24시간 상담 신청을 받습니다.",
+    "description": "이혼·형사 사건 상담 문의. 서울 서초동 BK법률사무소 최염 변호사가 직접 상담합니다. 전화 02-584-7977, 카카오톡, 문자로 24시간 상담 신청을 받습니다.",
     "h1": "상담 문의",
     "lead": "편한 방법으로 연락 주세요. 24시간 상담 신청을 받습니다.",
     "body": "contact",
@@ -498,7 +507,7 @@ def jsonld_breadcrumb(page):
             {"@type": "ListItem", "position": 1, "name": BRAND, "item": f"{DOMAIN}/"},
             *[{"@type": "ListItem", "position": 2 + i, "name": n, "item": f"{DOMAIN}{u}"}
               for i, (n, u) in enumerate(page.get("crumbs", []))],
-            {"@type": "ListItem", "position": 2 + len(page.get("crumbs", [])), "name": page["h1"].replace("<br>", " "),
+            {"@type": "ListItem", "position": 2 + len(page.get("crumbs", [])), "name": page.get("crumb") or page["h1"].replace("<br>", " "),
              "item": f"{DOMAIN}{page['path']}"},
         ],
     }
@@ -927,7 +936,7 @@ def build():
 
     for a in AREAS:
         page = {"path": a["path"], "title": (f'{a["title"]} | 이혼 정보 | {BRAND}' if a["parent"] == "divorce" else f'{a["title"]} | {a["category"]} 전문변호사 {LAWYER}'), "description": a["description"],
-                "h1": e(a["h1"]), "lead": a["title"], "body": "post", "post": a, "updated": a.get("updated", UPDATED)}
+                "h1": e(a["title"]), "crumb": a["h1"], "lead": f'{a["category"]} 분야 안내 · {a["h1"]}', "body": "post", "post": a, "updated": a.get("updated", UPDATED)}
         target = OUT / a["parent"] / a["slug"] / "index.html"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text(render(a["parent"], page), encoding="utf-8")
