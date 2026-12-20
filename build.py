@@ -313,6 +313,68 @@ PAGES["guide"] = {
     "body": "guide",
 }
 
+CHECKLIST_PRINT_JS = ("<script>function printList(id){document.body.classList.add('print-one');"
+                      "document.querySelectorAll('.checklist-block').forEach(function(s){s.classList.toggle('print-target',s.id===id);});"
+                      "window.print();setTimeout(function(){document.body.classList.remove('print-one');},500);}</script>")
+
+# 체크리스트별 독립 페이지(/checklists/<id>/): 검색 제목과 함께 쓸 도구
+CHECKLIST_EXTRA = {
+    "consensual-divorce": {"title": "협의이혼 준비서류 체크리스트 (신청서·증명서·양육 협의서)",
+                           "links": [("협의이혼 상담 전 자가점검", "/check/consensual-divorce/"),
+                                     ("숙려기간 끝나는 날 계산", "/tools/deadline-calculator/?type=cool3"),
+                                     ("양육비 계산기", "/tools/child-support-calculator/"),
+                                     ("용어: 협의이혼", "/terms/consensual-divorce/")]},
+    "divorce-lawsuit": {"title": "이혼소송 준비 자료 체크리스트 (증거·재산·양육 자료)",
+                        "links": [("이혼소송 상담 전 자가점검", "/check/divorce-lawsuit/"),
+                                  ("재산분할 상담 전 자가점검", "/check/property-division/"),
+                                  ("재산분할 청구 기한 계산", "/tools/deadline-calculator/?type=property"),
+                                  ("용어: 재판상 이혼", "/terms/judicial-divorce/")]},
+    "police-investigation": {"title": "경찰 조사 출석 전 준비물 체크리스트 (피의자·참고인)",
+                             "links": [("경찰 출석요구를 받았을 때", "/column/police-summons/"),
+                                       ("상담 전 자가점검(음주운전·사기·성범죄 등)", "/check/"),
+                                       ("용어: 진술거부권", "/terms/right-to-silence/"),
+                                       ("용어: 피의자신문조서", "/terms/interrogation-record/")]},
+    "criminal-complaint": {"title": "고소장 제출 준비서류 체크리스트 (피해자)",
+                           "links": [("사기 상담 전 자가점검", "/check/fraud/"),
+                                     ("고소 기간 계산", "/tools/deadline-calculator/?type=complaint"),
+                                     ("용어: 고소", "/terms/criminal-complaint/"),
+                                     ("용어: 배상명령", "/terms/compensation-order/")]},
+}
+
+
+def checklist_block(c, link_self=True):
+    n, groups = 0, ""
+    for g in c["groups"]:
+        items = ""
+        for it in g["items"]:
+            n += 1
+            items += f'<li><label><input type="checkbox"> <span>{e(it)}</span></label></li>'
+        groups += f'<h3>{e(g["name"])}</h3><ul class="checklist">{items}</ul>'
+    head = (f'<a href="/checklists/{c["id"]}/">{e(c["title"])}</a>' if link_self else e(c["title"]))
+    return (f'<section class="topic-block checklist-block" id="{c["id"]}"><h2>{head} <small>{n}개 항목</small></h2>'
+            f'<p>{e(c["intro"])}</p>{groups}'
+            f'<p class="no-print"><button type="button" class="btn-line" onclick="printList(\'{c["id"]}\')">이 목록만 인쇄</button> '
+            f'<a href="{c["link"]}">관련 안내 보기 →</a></p></section>')
+
+
+def checklist_pages():
+    pages = {}
+    for c in json.loads((ROOT / "src" / "checklists.json").read_text(encoding="utf-8")):
+        x = CHECKLIST_EXTRA.get(c["id"], {})
+        title = x.get("title", f'{c["title"]} 준비서류 체크리스트')
+        pages[f"checklist:{c['id']}"] = {
+            "path": f"/checklists/{c['id']}/",
+            "title": f"{title} | {BRAND}",
+            "description": c["intro"][:155],
+            "h1": title,
+            "lead": c["intro"],
+            "body": "checklist-one",
+            "checklist": c,
+            "crumbs": [("준비서류 체크리스트", "/checklists/")],
+        }
+    return pages
+
+
 PAGES["checklists"] = {
     "path": "/checklists/",
     "title": f"사건별 준비서류 체크리스트 (협의이혼·이혼소송·경찰조사·고소) | {BRAND}",
@@ -653,29 +715,21 @@ def body_for(key, page):
     if kind == "checklists":
         lists = json.loads((ROOT / "src" / "checklists.json").read_text(encoding="utf-8"))
         toc = '<nav class="sub-grid checklist-toc">' + "".join(
-            f'<a class="sub-card" href="#{c["id"]}"><strong>{e(c["title"])}</strong><span>{e(c["category"])}</span></a>' for c in lists) + "</nav>"
-        body = ""
-        for c in lists:
-            n = 0
-            groups = ""
-            for g in c["groups"]:
-                items = ""
-                for it in g["items"]:
-                    n += 1
-                    items += f'<li><label><input type="checkbox"> <span>{e(it)}</span></label></li>'
-                groups += f'<h3>{e(g["name"])}</h3><ul class="checklist">{items}</ul>'
-            body += (f'<section class="topic-block checklist-block" id="{c["id"]}"><h2>{e(c["title"])} <small>{n}개 항목</small></h2>'
-                     f'<p>{e(c["intro"])}</p>{groups}'
-                     f'<p class="no-print"><button type="button" class="btn-line" onclick="printList(\'{c["id"]}\')">이 목록만 인쇄</button> '
-                     f'<a href="{c["link"]}">관련 안내 보기 →</a></p></section>')
-        script = ("<script>function printList(id){document.body.classList.add('print-one');"
-                  "document.querySelectorAll('.checklist-block').forEach(function(s){s.classList.toggle('print-target',s.id===id);});"
-                  "window.print();setTimeout(function(){document.body.classList.remove('print-one');},500);}</script>")
+            f'<a class="sub-card" href="/checklists/{c["id"]}/"><strong>{e(c["title"])}</strong><span>{e(c["category"])} · 따로 보기·인쇄</span></a>' for c in lists) + "</nav>"
+        body = "".join(checklist_block(c, link_self=True) for c in lists)
         return (toc + '<p class="no-print"><button type="button" class="btn-calc" onclick="window.print()">전체 인쇄하기</button></p>'
                 + body
                 + trial_links([("재판이혼 절차와 기간 (재판이혼.com)", f"{JAEPAN}/guide/process.php")], "이혼소송으로 진행한다면")
                 + faq_html(page["faq"])
-                + '<p class="calc-note">일반적인 준비 목록이며, 사건과 법원에 따라 추가 서류를 요구할 수 있습니다. 체크한 내용은 저장되지 않습니다.</p>' + script)
+                + '<p class="calc-note">일반적인 준비 목록이며, 사건과 법원에 따라 추가 서류를 요구할 수 있습니다. 체크한 내용은 저장되지 않습니다.</p>' + CHECKLIST_PRINT_JS)
+    if kind == "checklist-one":
+        c = page["checklist"]
+        rel = CHECKLIST_EXTRA.get(c["id"], {})
+        more = "".join(f'<li><a href="{e(u)}">{e(t)}</a></li>' for t, u in rel.get("links", []))
+        return (checklist_block(c, link_self=False)
+                + (f'<section class="topic-block"><h2>함께 쓰면 좋은 도구·안내</h2><ul>{more}</ul></section>' if more else "")
+                + '<p class="more"><a href="/checklists/">다른 준비서류 체크리스트 →</a> · <a href="/check/">상담 전 자가점검 →</a></p>'
+                + '<p class="calc-note">일반적인 준비 목록이며, 사건과 법원에 따라 추가 서류를 요구할 수 있습니다. 체크한 내용은 저장되지 않습니다.</p>' + CHECKLIST_PRINT_JS)
     if kind == "guide":
         return ('<a class="sc-banner" href="/check/"><span class="sc-banner-tag">새로 생겼어요</span>'
                 '<strong>상담 전 자가점검</strong><span>보기만 고르면 관련 법조문·준비 서류·지금 할 일을 한 장으로 정리해 드립니다 →</span></a>'
@@ -893,6 +947,7 @@ SITE_OG = []  # 글 이미지가 없는 페이지의 기본 og:image (build()에
 
 def build():
     PAGES.update(termdict.page_dicts(TERMS, BRAND))
+    PAGES.update(checklist_pages())
     PAGES.update(selfcheck.page_dicts(SELFCHECK, BRAND))
     if OUT.exists():
         shutil.rmtree(OUT)
