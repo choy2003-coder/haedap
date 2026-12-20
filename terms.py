@@ -66,7 +66,6 @@ def page_dicts(terms, brand):
             "body": "term",
             "term": t,
             "crumbs": [("법률 용어 사전", "/terms/")],
-            "faq": [(f"{_q(t['term'])[:-1]} 무엇인가요?", t["short"])],
         }
     return pages
 
