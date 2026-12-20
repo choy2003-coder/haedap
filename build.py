@@ -148,6 +148,7 @@ PAGES = {
         "h1": f"{LAWYER} 변호사",
         "lead": "의뢰인의 이야기를 끝까지 듣고, 지금 할 수 있는 가장 현실적인 방법을 함께 찾습니다.",
         "body": "lawyer",
+        "og": ["lawyer-choi-yeom.jpg", f"{LAWYER} 변호사 프로필 사진", 720, 1080],
     },
     "faq": {
         "path": "/faq/",
@@ -531,6 +532,8 @@ def jsonld_person():
         "alternateName": ["최염 변호사", f"최염 변호사({OFFICE})", "Choi Yeom", "Yeom Choi", "Yum Choi"],
         "jobTitle": ["변호사", "변리사"],
         "url": f"{DOMAIN}/lawyer/",
+        "image": {"@type": "ImageObject", "url": f"{DOMAIN}/lawyer-choi-yeom.jpg", "width": 720, "height": 1080,
+                  "caption": f"{LAWYER} 변호사"},
         "worksFor": {"@id": f"{DOMAIN}/#office"},
         "knowsAbout": ["이혼", "가사소송", "형사법", "형사소송"],
         "hasCredential": [
@@ -647,7 +650,7 @@ def body_for(key, page):
             + "".join(f'<a class="sub-card" href="{a["path"]}"><strong>{e(a["h1"])}</strong><span>{e(a["category"])} · {e(a["title"])}</span></a>' for a in AREAS)
             + '<a class="sub-card" href="/contact/"><strong>상담 문의</strong><span>문자·전화·카카오톡으로 24시간 신청</span></a>'
             + '</div></section>'
-            f'<section class="creds"><h2>{e(LAWYER)} 변호사</h2><ul>'
+            f'<section class="creds"><img class="creds-photo" src="/lawyer-choi-yeom-square.jpg" width="400" height="400" alt="{e(LAWYER)} 변호사" loading="lazy"><h2>{e(LAWYER)} 변호사</h2><ul>'
             + "".join(f"<li>{e(c)}</li>" for c in CREDENTIALS)
             + '</ul><a class="more" href="/lawyer/">변호사 소개 →</a></section>'
             f'<section class="steps"><h2>상담은 이렇게 진행됩니다</h2><ol>{step_html}</ol></section>'
@@ -663,7 +666,8 @@ def body_for(key, page):
         def ul(items):
             return "<ul>" + "".join(f"<li>{e(x)}</li>" for x in items) + "</ul>"
         return (
-            (f'<p class="answer-box"><strong>{e(LAWYER)} 변호사</strong> {e(pf["intro"])}</p>' if pf.get("intro") else "")
+            f'<figure class="lawyer-photo"><img src="/lawyer-choi-yeom.jpg" width="720" height="1080" alt="{e(LAWYER)} 변호사 프로필 사진" fetchpriority="high"></figure>'
+            + (f'<p class="answer-box"><strong>{e(LAWYER)} 변호사</strong> {e(pf["intro"])}</p>' if pf.get("intro") else "")
             + '<section class="profile"><h2>자격·전문분야</h2>' + ul(pf.get("qualifications", CREDENTIALS)) + "</section>"
             + ('<section class="profile"><h2>경력·활동</h2>' + ul(pf["career"]) + "</section>" if pf.get("career") else "")
             + '<section class="profile"><h2>주요 업무</h2><ul>'
@@ -867,6 +871,9 @@ def render(key, page):
     if img:
         f, alt, w, h = img
         src = f"{DOMAIN}{page['path']}{f}"
+    elif page.get("og"):
+        f, alt, w, h = page["og"]
+        src = f"{DOMAIN}/{f}"
     elif SITE_OG:
         f, alt, w, h = SITE_OG
         src = f"{DOMAIN}/{f}"
@@ -999,7 +1006,7 @@ def build():
     # 공개 데이터(JSON·CSV, CC BY 4.0): data/ → /data/
     if (ROOT / "data").exists():
         shutil.copytree(ROOT / "data", OUT / "data")
-    for name in ["style.css", "favicon.svg", "favicon.ico", "favicon-48.png", "favicon-96.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "site.webmanifest"]:
+    for name in ["style.css", "favicon.svg", "favicon.ico", "favicon-48.png", "favicon-96.png", "favicon-192.png", "favicon-512.png", "apple-touch-icon.png", "site.webmanifest", "lawyer-choi-yeom.jpg", "lawyer-choi-yeom-square.jpg"]:
         shutil.copy(ROOT / "src" / name, OUT / name)
 
     (OUT / "CNAME").write_text(host + "\n", encoding="utf-8")

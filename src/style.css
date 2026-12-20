@@ -364,3 +364,11 @@ section { margin-bottom: 48px; }
   .hero .quick-contact { display: none; }
   .content { padding-top: 24px; }
 }
+
+.lawyer-photo { float: right; width: 240px; margin: 0 0 16px 24px; }
+.lawyer-photo img { width: 100%; height: auto; border-radius: var(--radius); display: block; }
+.creds-photo { float: right; width: 112px; height: 112px; border-radius: 50%; object-fit: cover; margin: 0 0 12px 16px; }
+@media (max-width: 640px) {
+  .lawyer-photo { float: none; width: 60%; max-width: 260px; margin: 0 auto 20px; }
+  .creds-photo { width: 88px; height: 88px; }
+}
