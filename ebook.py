@@ -118,7 +118,7 @@ def make(out_dir, posts, areas, *, lawyer, office, credentials, domain, address,
         back = (f'<section class="back"><h2>상담 안내</h2><p><strong>{_esc(office)} {_esc(lawyer)} 변호사</strong><br>'
                 f'{_esc(address)}<br>대표전화 {_esc(phone)}' + (f' · 휴대폰 {_esc(mobile)}' if mobile else "")
                 + f'<br>{domain}/contact/</p>'
-                f'<p>이 책은 {domain} 의 칼럼과 안내 페이지를 모아 자동으로 만든 것입니다. 새 글이 올라오면 다음 판에 함께 실립니다.</p>'
+                f'<p>이 책은 {domain} 의 칼럼과 안내 페이지를 모은 책입니다.</p>'
                 '<p class="note">이 책의 내용은 일반적인 법률 정보이며, 구체적인 사건에 대한 법률 자문이 아닙니다. '
                 '법령과 실무는 바뀔 수 있으므로 각 장의 원문 주소에서 최신 내용을 확인하시고, 실제 사건은 사실관계에 따라 '
                 '결과가 달라질 수 있습니다.</p></section>')
